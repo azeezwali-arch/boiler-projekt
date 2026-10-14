@@ -1,0 +1,47 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  locale: en_US.UTF-8
+  timezone: Europe/Stockholm
+  keyboard:
+    layout: se
+
+  identity:
+    hostname: ubuntu-lab
+    realname: Auto Lab
+    username: auto
+    password: "$6$h.GhOMEQJeBzjBqQ$ip1ClzI4TVI3brOWeXtICaWU/JfRU8LEls5mW43bLKWeYQpxiPD38pWTb2PXi.LRWV8mebw/30O2Nft2ogqeq1"
+
+  network:
+    version: 2
+    ethernets:
+      ens33:
+        addresses:
+          - 192.168.52.10/24
+        routes:
+          - to: default
+            via: 192.168.52.2
+        nameservers:
+          addresses:
+            - 8.8.8.8
+
+  storage:
+    layout:
+      name: lvm
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  snaps:
+    - name: firefox
+      channel: latest/stable
+    - name: code
+      channel: latest/stable
+      classic: true
+    - name: docker
+      channel: latest/stable
+
+  updates: all
+  shutdown: poweroff
