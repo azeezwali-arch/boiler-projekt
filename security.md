@@ -23,3 +23,4 @@ Nginx Full (v6)            ALLOW       Anywhere (v6)
 auto@ubuntu-lab:~$ 
 
 ```
+**Tillägg**: Får se om det blir någon hardening eller annan säkerhetåtgärd så som SSO. Vi får se vad kursen erbjuder!
