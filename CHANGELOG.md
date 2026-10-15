@@ -2,8 +2,9 @@
 
 Alla betydande ändringar i detta projekt dokumenteras i denna fil.
 
-## [1.0.0] - 2026-10-01
+## 2026-10-07
 
+En Ubuntu VM var uppsatt och funktiontestad. Vi har även fixat Github med olika branches. Detta är för att undvika merge conflicts och testa miljön innan man laddar in på produktion (main).
 
 ## 2026-10-14
 
