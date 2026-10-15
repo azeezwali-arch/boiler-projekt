@@ -8,6 +8,7 @@
 -->
 # Härdningsstandard för Boiler-projekt/Linux-servrar
 
+## Ubuntu Telemetri - 2026-10-14
 Ubuntus Telemetritjänst försöker köra och gå igenom brandväggen, även om man inte ville ha den igång eller nekade alla telemetri. Detta kan räknas som en väldigt lågrisk men härdning i alla fall.
 
 ```
