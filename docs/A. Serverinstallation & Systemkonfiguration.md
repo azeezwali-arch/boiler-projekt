@@ -26,6 +26,41 @@
 
 ---
 
+### 1.2 Nginx uppsättning
+
+Nginx används som webbserver på Linux-servern (`ubuntu-server`)
+
+---
+
+#### Installation & Tjänstehantering
+Nginx installerades via Ubuntus pakethanterare:
+
+```
+# Installation av Nginx
+sudo apt update
+sudo apt install -y nginx
+
+# Starta och aktivera tjänsten vid systemstart
+sudo systemctl enable --now nginx
+```
+#### Konfiguration & Webbrotsmapp
+* **Huvudkonfiguration:** `etc/nginx/nginx.conf`
+* **Server Blocks:** `etc/nginx/sites-available` (Aktiveras via länk i `etc/nginx/sites-enabled`)
+* **Webbrotsmapp:** `/srv/boiler-server/html/`
+```
+server {
+    listen 80 default_server
+    listen [::]:80 default_server;
+    root /srv/boiler-server/html;
+    index index.html index.htm index.nginx-debian.html;
+    server_name_;
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+```
+---
+
 ## 2. Nätverk & Topologi
 
 * **VLAN / Subnät:** `192.168.50.0/24` NAT-Nätverk (Produktionsservrar)
