@@ -10,8 +10,8 @@
 
 |Värdmiljö | Hostname | Roll / Tjänst | OS / Mjukvara | IP-adress / Subnät | Hårdvaruspecifikation / Resurser | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oracle VirtualBox | `ubuntu-server` | Samba, Nginx | Ubuntu Desktop 26.04.1 LTS | `192.168.50.50/24` | 2 kärnor, 4 GB RAM, Standardpartitionering (42.95GB VDI) | Aktiv |
-| Oracle VirtualBox | `Windows Server` | Active Directory (AD DS), DNS & DHCP | Windows Server 2022 Datacenter | `192.168.50.51/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (42.95GB VDI) | Aktiv |
+| Oracle VirtualBox | `ubuntu-server` | Samba, Nginx | Ubuntu Desktop 26.04.1 LTS | `192.168.50.50/24` | 2 kärnor, 4 GB RAM, Standardpartitionering (40GB VDI) | Aktiv |
+| Oracle VirtualBox | `Windows Server` | Active Directory (AD DS), DNS & DHCP | Windows Server 2022 Datacenter | `192.168.50.51/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (40GB VDI) | Aktiv |
 
 ### 1.1 Diskpartitionering
 
@@ -30,4 +30,4 @@
 
 * **VLAN / Subnät:** `192.168.50.0/24` NAT-Nätverk (Produktionsservrar)
 * **Default Gateway:** `192.168.50.1`
-* **DNS-servrar:** `1.1.1.1` (Primary), `8.8.8.8` (Secondary)
+* **DNS-servrar:** `192.168.50.51` (Primary - AD DC), `1.1.1.1` (Secondary)
