@@ -8,11 +8,12 @@
 * **Systemidentitet:** Hostname `ubuntu-lab`, primär administratörsanvändare auto, språk `en_US.UTF-8`, svensk tangentbordslayout (se) och tidszon `Europe/Stockholm`.   
 * **Autoinstall via VHD:** Konfigurationsfilen `autoinstall.yaml` lades in på en virtuell hårddisk (VHD, autoisntall.vhd) genererad i Windows för att tillhandahållas till den virtuella maskinen under installationsfasen.   
 * **Felsökning vid installation:** Installationsguiden startade automatiskt innan VHD-filen hann monteras i filsystemet. Åtgärden var att ställa in språk och tangentbord i guiden, stänga guiden tillfälligt, montera VHD:n manuellt via skrivbordet/terminalen så att installationsprogrammet kom åt YAML-filen, och därefter starta om installationsprocessen med autoinstall aktivt.
+*  **Brandvägg:** UFW
 
 ### NGINX
 Vi har satt upp en webbserver via NGINX web server. Vi ställde in så att man kan flertals sidor och att den inte når eller krockar med default hemsidan.
 
-* **Paket & Tjänst:** Nginx installerades via APT och aktiverades för automatisk start vid systemboot (systemctl enable --now nginx).
+* **Paket & Tjänst:** Nginx installerades via APT och aktiverades för automatisk start vid systemboot (`systemctl enable --now nginx`).
 
 * **Huvudkonfiguration (/etc/nginx/nginx.conf):**
 Konfigurationen granskades för att bekräfta att den hänvisar sig till; `include /etc/nginx/sites-enabled/*`; Då vet den att den existerar.
@@ -44,6 +45,7 @@ Just nu lyssnar den på port 80 från serverns IP `192.168.50.50:80` och dess ro
 #### <ins>Ubuntu terminalen</ins>
 **Bash**
 ```
+sudo apt update && sudo apt install samba
 sudo groupadd ledning
 sudo groupadd ekonomi
 sudo groupadd it
