@@ -8,12 +8,18 @@
 * **Systemidentitet:** Hostname `ubuntu-lab`, primär administratörsanvändare auto, språk `en_US.UTF-8`, svensk tangentbordslayout (se) och tidszon `Europe/Stockholm`.   
 * **Autoinstall via VHD:** Konfigurationsfilen `autoinstall.yaml` lades in på en virtuell hårddisk (VHD, autoisntall.vhd) genererad i Windows för att tillhandahållas till den virtuella maskinen under installationsfasen.   
 * **Felsökning vid installation:** Installationsguiden startade automatiskt innan VHD-filen hann monteras i filsystemet. Åtgärden var att ställa in språk och tangentbord i guiden, stänga guiden tillfälligt, montera VHD:n manuellt via skrivbordet/terminalen så att installationsprogrammet kom åt YAML-filen, och därefter starta om installationsprocessen med autoinstall aktivt.
-*  **Brandvägg:** UFW
+* **Brandvägg:** UFW och därmed är SSH också inlagd i brandväggen
 
 ### NGINX
 Vi har satt upp en webbserver via NGINX web server. Vi ställde in så att man kan flertals sidor och att den inte når eller krockar med default hemsidan.
 
-* **Paket & Tjänst:** Nginx installerades via APT och aktiverades för automatisk start vid systemboot (`systemctl enable --now nginx`).
+* **Paket & Tjänst:** Nginx installerades via APT och aktiverades för automatisk start vid systemboot.
+  - BASH
+```
+sudo apt update && sudo apt install nginx
+systemctl enable --now nginx
+sudo ufw allow 'Nginx Full'
+```
 
 * **Huvudkonfiguration (/etc/nginx/nginx.conf):**
 Konfigurationen granskades för att bekräfta att den hänvisar sig till; `include /etc/nginx/sites-enabled/*`; Då vet den att den existerar.
@@ -73,6 +79,7 @@ sudo useradd -M -s /usr/sbin/nologin -G ledning ledning_adam
 sudo useradd -M -s /usr/sbin/nologin -G logistik log_harry
 sudo smbpasswd -a ledning_adam
 sudo smbpasswd -a log_harry
+sudo ufw allow 'samba'
 ```
 #### <ins>/etc/samba/smb.conf</ins>
 ```
