@@ -175,3 +175,61 @@ Current DNS Server: 8.8.8.8
      Default Route: yes
 
 ```
+### Windows Server 2025
+
+Vi har även lagt till Windows Server 2025 i detta projekt. Där kommer vi fixa DC, DNS, DHCP, AD och m.m.
+
+#### Nätverk och konfiguration
+
+**Nätverk**
+* **IP-adress:** `192.168.50.100`
+* **Subnät-mask:** `255.255.255.0`
+* **Gateway:** `192.168.50.2`
+* **DNS:** `127.0.0.1`, `1.1.1.1`
+* **FQDN:** `chaslab.local`
+
+**Konfiguration**
+* DC-namn: SRV-DC01
+* Domän/FQDN: chaslab.local
+Här kommer en lista på vad som är installerat på SRV-DC01. Men kortfattat, det viktigaste är ju AD DS, DNS och dem förinstallerade så som Antivirus(Defender) eller Grupphantering.
+```
+PS C:\WINDOWS\system32> Get-WindowsFeature | Where-Object Installed | Select-Object DisplayName, Name
+
+DisplayName                                    Name
+-----------                                    ----
+Active Directory Domain Services               AD-Domain-Services
+DNS Server                                     DNS
+File and Storage Services                      FileAndStorage-Services
+File and iSCSI Services                        File-Services
+File Server                                    FS-FileServer
+Storage Services                               Storage-Services
+.NET Framework 4.8 Features                    NET-Framework-45-Features
+.NET Framework 4.8                             NET-Framework-45-Core
+WCF Services                                   NET-WCF-Services45
+TCP Port Sharing                               NET-WCF-TCP-PortSharing45
+Group Policy Management                        GPMC
+Microsoft Defender Antivirus                   Windows-Defender
+Remote Server Administration Tools             RSAT
+Role Administration Tools                      RSAT-Role-Tools
+AD DS and AD LDS Tools                         RSAT-AD-Tools
+Active Directory module for Windows PowerShell RSAT-AD-PowerShell
+AD DS Tools                                    RSAT-ADDS
+Active Directory Administrative Center         RSAT-AD-AdminCenter
+AD DS Snap-Ins and Command-Line Tools          RSAT-ADDS-Tools
+DNS Server Tools                               RSAT-DNS-Server
+System Data Archiver                           System-DataArchiver
+Windows Admin Center Setup                     WindowsAdminCenterSetup
+Windows PowerShell                             PowerShellRoot
+Windows PowerShell 5.1                         PowerShell
+Wireless LAN Service                           Wireless-Networking
+WoW64 Support                                  WoW64-Support
+XPS Viewer                                     XPS-Viewer
+
+
+PS C:\WINDOWS\system32>
+```
+
+<ins>**Bild på strukturen, användare och grupper i SRV-DC01/chaslab.local**</ins>
+
+Bilder kan ibland säga mer än 1000 ord!
+![Strukturen för AD](/img/AD-struktur.png)
