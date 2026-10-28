@@ -1,8 +1,8 @@
 # Innehåll: Hårdvara, nätverk, servers, klienter
 
 **Projekt:** Skämt & Sido Transport AB  
-**Senast uppdaterad:** YYYY-MM-DD  
-**Ansvarig tekniker:** [Namn / Student / Grupp]
+**Senast uppdaterad:** 2026-10-28  
+**Ansvarig tekniker:** Team byxorna
 
 ---
 
@@ -10,9 +10,9 @@
 
 |Värdmiljö | Hostname | Roll / Tjänst | OS / Mjukvara | IP-adress / Subnät | Hårdvaruspecifikation / Resurser | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oracle VirtualBox | `ubuntu-server` | Samba, Nginx | Ubuntu Desktop 26.04.1 LTS | `192.168.50.50/24` | 2 kärnor, 4 GB RAM, Standardpartitionering (40GB VDI) | Aktiv |
-| Oracle VirtualBox | `Windows Server` | Active Directory (AD DS), DNS & DHCP | Windows Server 2022 Datacenter | `192.168.50.100/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (80GB VDI) | Aktiv |
-| Oracle VirtualBox | `Winklient` | Klientmaskin | Windows 11 Pro 26H2 | `192.168.50.10/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (80GB VDI) | Aktiv |
+| Oracle VirtualBox | `Ubuntu-Server` | Samba, Nginx | Ubuntu Desktop 26.04.1 LTS | `192.168.50.50/24` | 2 kärnor, 4 GB RAM, Standardpartitionering (40GB VDI) | Aktiv |
+| Oracle VirtualBox | `srv_dc01` | Active Directory (AD DS), DNS & DHCP | Windows Server 2025 Standard Evaluation | `192.168.50.100/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (50GB VDI) | Aktiv |
+| Oracle VirtualBox | `winklient` | Klientmaskin | Windows 11 Pro 26H2 | `192.168.50.10/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (80GB VDI) | Aktiv |
 
 ### 1.1 Diskpartitionering
 
