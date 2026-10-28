@@ -1,5 +1,5 @@
 # Identitet och behörighet
-
+## Linux
 | Användare | Avdelning | Primärgrupp | Sekundärgrupp | Inloggningsskal | Åtkomst/Behörighet |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `eko_anna` | Ekonomi | `eko_anna` | `ekonomi` | `/usr/sbin/nologin` | `\\192.168.50.50\Ekonomi` Läs/Skriv/Exekvering & Traversing (Sticky bit)(3770 <--> rwxrwx---T)
@@ -7,6 +7,8 @@ xdsfsdfd |
 | `it_david` | IT | `it_david` | `it` | `/usr/sbin/nologin` | `\\192.168.50.50\it` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `ledning_adam` | Ledning | `ledning_adam` | `ledning` | `/usr/sbin/nologin` | `\\192.168.50.50\Ledning` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `log_harry` | Logistik | `log_harry` | `logistik` | `/usr/sbin/nologin` | `\\192.168.50.50\Logistik` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
+## Windows
+
 
 # Fildelning och sökvägar
 
