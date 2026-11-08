@@ -3,22 +3,42 @@
 **Målmiljö:** Windows Server AD DS (`SRV-01-DC`) & Linux Samba (`Ubuntu-Server`)  
 **Senast uppdaterad:** 2026-11-08  
 
-## Active Directory-struktur (Windows Server / Central Identitet)
+## 1. Active Directory-struktur (Windows Server / Central Identitet)
 
 ### Organizational Units (OU)
-För att spegla företagets organisation har följande OU-struktur skapats i Active Directory (`namn.local`):
-* `SST_Users`
-  * `OU=Ledning`
-
+För att spegla företagets organisation har följande OU-struktur skapats i Active Directory (`chaslab.local`):
+* `FQDN chaslab.local`
+  * `OU=Skamtsido`
+    * `OU=Jonkoping`
+      * `OU=Ekonomi`
+      * `OU=IT`
+      * `OU=Ledning`
+      * `OU=Logistik`
 
 ### Säkerhetsgrupper (Security Groups)
-* `SG_Ledning_RW`: Medlemmar i företagsledningen.
+**Global security groups**
+* `G_Ekonomi`: Medlemmar i företagsledningen.
+* `G_IT`: Medlemmar i företagsledningen.
+* `G_Ledning`: Medlemmar i företagsledningen.
+* `G_Logistik`: Medlemmar i företagsledningen.  
 
-### Nginx
+**Domain local security groups**
+* `DL_Mapp_Ekonomi_RW`
+* `DL_Mapp_IT_RW`
+* `DL_Mapp_Ledning_RW`
+* `DL_Mapp_Logistik_RW`
 
-Nginx används som webbserver på Linux-servern (`ubuntu-server`)
+### Group Policy Objects (GPO)
+* `GPO_Share_Drive` - applicerad på OU:n `Jonkoping` för fildelning
 
-#### Installation & Tjänstehantering
+### Password Policy
+* 
+
+## 2. Nginx
+
+Nginx används som webbserver på Linux-servern (`Ubuntu-Server`)
+
+### Installation & Tjänstehantering
 Nginx installerades via Ubuntus pakethanterare:
 
 ```
@@ -29,7 +49,7 @@ sudo apt install -y nginx
 # Starta och aktivera tjänsten vid systemstart
 sudo systemctl enable --now nginx
 ```
-#### Konfiguration & Webbrotsmapp
+### Konfiguration & Webbrotsmapp
 * **Huvudkonfiguration:** `etc/nginx/nginx.conf`
 * **Server Blocks:** `etc/nginx/sites-available` (Aktiveras via länk i `etc/nginx/sites-enabled`)
 * **Webbrotsmapp:** `/srv/boiler-server/html/`
@@ -47,10 +67,10 @@ server {
 ```
 ---
 
-### Samba
-Samba används för att tillhandahålla en säker och centraliserad nätverksfildelning mellan Linux-servern och övriga klienter/servrar i företagsnätverket.
+## 3. Samba
+Samba installeras på Linux-servern (`Ubuntu-Server`) & används för att tillhandahålla en säker och centraliserad nätverksfildelning mellan Linux-servern och övriga klienter/servrar i företagsnätverket.
 
-#### Installation & Tjänstehantering
+### Installation & Tjänstehantering
 Samba installerades och aktiverades i systemd:
 
 ```

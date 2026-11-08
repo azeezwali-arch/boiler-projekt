@@ -6,7 +6,7 @@
 
 ---
 
-## Servermiljö, hårdvara & klienter
+## 1. Servermiljö, hårdvara & klienter
 
 |Värdmiljö | Hostname | Roll / Tjänst | OS / Mjukvara | IP-adress / Subnät | Hårdvaruspecifikation / Resurser | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -14,7 +14,7 @@
 | Oracle VirtualBox | `srv_dc01` | Active Directory (AD DS), DNS | Windows Server 2025 Standard Evaluation | `192.168.50.100/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (50GB VDI) + Fildelningsdisk 10GB VDI | Aktiv |
 | Oracle VirtualBox | `winklient` | Klientmaskin | Windows 11 Pro 26H2 | `192.168.50.10/24` | 2 kärnor, 8 GB RAM, Standardpartitionering (80GB VDI) | Aktiv |
 
-### Diskpartitionering
+### 2. Diskpartitionering
 
 #### Partitionsstruktur Ubuntu* (`/dev/sda` – Totalt 42.95 GB)
 | Enhet | Filsystem | Monteringspunkt (Mount) | Storlek | Syfte / Motivering |
@@ -27,12 +27,10 @@
 
 *Windows Server & Windows 11 Pro maskinerna har partitionerats enligt default
 
-## Nätverk
+## 3. Nätverk
 
 * **VLAN / Subnät:** `192.168.50.0/24` NAT-Nätverk
 * **Default Gateway:** `192.168.50.1`
 * **DNS-servrar:** `192.168.50.100` (Primary - AD DC), `1.1.1.1` (Secondary)
-
----
 
 
