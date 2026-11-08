@@ -107,6 +107,7 @@ workgroup = WORKGROUP
 security = user
 map to guest = Bad User
 name resolve order = bcast host
+access based share enum = yes
 
 # =========
 # Gemensam
