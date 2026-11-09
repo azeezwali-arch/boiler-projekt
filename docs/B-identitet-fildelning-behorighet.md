@@ -22,7 +22,9 @@ chaslab.local
     ├── Ledning
     ├── Ekonomi
     ├── IT
-    └── Logistik
+    ├── Logistik
+    └── Resursgrupper
+
 ```
 
 * En global säkerhetsgrupp per avdelning, i respektive OU: `G_Ledning`, `G_Ekonomi`, `G_IT`, `G_Logistik`. Prefixet `G_` visar att det är en grupp.
@@ -48,12 +50,58 @@ foreach ($ou in "Ledning","Ekonomi","IT","Logistik") {
 
 * OU:er används för att organisera objekt och koppla GPO:er. Grupper används för behörigheter. En GPO kan kopplas till en OU men inte till en grupp.
 * Behörigheter ges alltid till grupper, aldrig till enskilda användare. Byter någon avdelning flyttas personen bara mellan grupper.
-* Windows 11 är inte ansluten till domänen än.
+
+### Behörighetsmodell: AGDLP
+
+Behörigheter följer AGDLP (Account → Global → Domain Local → Permission):
+
+```
+erik → G_Ekonomi → DL_Ekonomi_Modify → C:\shares\Ekonomi (Modify)
+ A         G              DL                    P
+```
+
+* **Globala grupper** (`G_`) beskriver *vem* användaren är (avdelning).
+* **Domain Local-grupper** (`DL_..._Modify`) beskriver *vad* man får göra på en resurs. De ligger i OU:n `Resursgrupper`.
+* Varje global grupp är medlem i motsvarande DL-grupp, och bara DL-gruppen får rättigheter på mappen.
+
+| DL-grupp | Medlem | Rättighet |
+|---|---|---|
+| DL_Ledning_Modify | G_Ledning | Modify på `C:\shares\Ledning` |
+| DL_Ekonomi_Modify | G_Ekonomi | Modify på `C:\shares\Ekonomi` |
+| DL_IT_Modify | G_IT | Modify på `C:\shares\IT` |
+| DL_Logistik_Modify | G_Logistik | Modify på `C:\shares\Logistik` |
+
+### Fildelning på SRV-DC01
+
+* En delning, `\\SRV-DC01\shares` (`C:\shares`), med en undermapp per avdelning.
+* Två lås gäller, och det strängaste vinner:
+
+| Lås | Inställning |
+|---|---|
+| Share-behörighet | Domain Admins: Full Control. Domain Users: Change + Read |
+| NTFS på `C:\shares` | Arv brutet. `Users` och `CREATOR OWNER` borttagna. SYSTEM och Administrators: Full Control. Domain Users: Read & execute, *This folder only* |
+| NTFS på avdelningsmappar | Ärver SYSTEM och Administrators. Respektive `DL_..._Modify`: Modify |
+
+* Ingen vanlig användare har Full Control.
+* I produktion bör fildelning ligga på en separat filserver, inte på domänkontrollanten.
+
+### Windows 11-klient
+
+* Windows 11 Pro, ansluten till `chaslab.local` (Home-utgåvan kan inte gå med i en domän och uppgraderades).
+* DNS pekar på `192.168.50.100`, och klienten synkar tiden mot DC:n.
+
+### Verifiering
+
+| Test | Förväntat | Resultat |
+|---|---|---|
+| Erik skapar fil i `\\SRV-DC01\shares\Ekonomi` | Åtkomst | ✅ |
+| Erik öppnar `\\SRV-DC01\shares\Ledning` | Nekas | ✅ |
+| `gpresult /r` som Erik | `OU=Ekonomi`, `G_Ekonomi`, `SRV-DC01` | ✅ |
+| `icacls C:\shares\*` | En DL-grupp per mapp | ✅ |
 
 ## Felsökning
 
-| Problem | Orsak | Lösning |
-|---|---|---|
-| PowerShell körde inte kommandot, Enter gav bara en ny rad och `>` i prompten var röd | Stavfel `New/ADGroup` i stället för `New-ADGroup`, och ett saknat citattecken: `"Logistik)` i stället för `"Logistik")` | Avbröt med `Ctrl + C`, hämtade raden med pil upp och rättade den |
+* Under arbetet uppstod ett antal fel, bland annat kring DNS, behörigheter, Windows-utgåva och GPO-länkordning.
+* Jag använde Claude AI som stöd för att analysera felmeddelanden och skärmbilder och ta fram lösningar. Alla lösningar verifierades i labbmiljön.
 
 * Lärdom: röd `>` och fortsättningsrad i PowerShell betyder att en sträng, klammer eller parentes inte är stängd. Räkna citattecken och klamrar parvis.
