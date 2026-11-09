@@ -31,7 +31,9 @@ chaslab.local
 * `DL_Mapp_Ekonomi_RW`
 * `DL_Mapp_IT_RW`
 * `DL_Mapp_Ledning_RW`
-* `DL_Mapp_Logistik_RW`
+* `DL_Mapp_Logistik_RW`  
+
+Varje Global security group är medlem i sin respektive Domain local security group
 
 ### Användare
 | Namn | Användare(@chaslab.local) | Avdelning | Grupp |
@@ -152,6 +154,13 @@ sudo chmod -R 3770 /srv/samba/logistik
 # Mappen share ska alla ha tillgång (3777)
 sudo chmod -R 3777 /srv/samba/share
 ```
+**Användare**
+| Användare | Avdelning | Grupp | Inloggningsskal |
+| :--- | :--- | :--- | :--- |
+| `eko_anna` | Ekonomi | `ekonomi` | `/usr/sbin/nologin` |
+| `it_david` | IT | `it` | `/usr/sbin/nologin` |
+| `ledning_adam` | Ledning | `ledning` | `/usr/sbin/nologin` |
+| `log_harry` | Logistik | `logistik` | `/usr/sbin/nologin` |
 
 **Huvudkonfiguration:** `/etc/samba/smb.conf`
 ```
