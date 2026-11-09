@@ -6,7 +6,42 @@
 
 * Användarna har `nologin` och ingen lösenordsinloggning på servern.
 * Rättigheterna är strikta: grupper får åtkomst, andra får ingen.
-* Ej gjort: brandvägg (`ufw`), uppdateringar, SSH-härdning och CIS-kontroller.
+### Automatiska säkerhetsuppdateringar
+
+* Systemet uppdaterades med `sudo apt update && sudo apt upgrade -y`.
+* `unattended-upgrades` är aktiverat, så säkerhetsuppdateringar installeras automatiskt.
+
+### Brandvägg (ufw)
+
+* Standard: all inkommande trafik blockeras, utgående tillåts.
+* Endast de tjänster som behövs är öppna, och bara från det interna nätet:
+
+| Port | Tjänst | Tillåts från |
+|---|---|---|
+| 445/tcp | Samba | 192.168.50.0/24 |
+| 80/tcp | Nginx | 192.168.50.0/24 |
+| 22/tcp | SSH | 192.168.50.0/24 |
+
+* Verifierat med `sudo ufw status verbose` och `Test-NetConnection 192.168.50.50 -Port 445` från Windows 11.
+
+### SSH-härdning
+
+* OpenSSH-server installerad. Inloggning sker med SSH-nyckel (ed25519) från Windows 11.
+* Den publika nyckeln ligger i `~/.ssh/authorized_keys` (rättigheter 600, mappen 700).
+* Härdning i `/etc/ssh/sshd_config.d/01-hardening.conf`:
+
+```
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+```
+
+* Filen heter `01-` eftersom sshd använder det första värdet den läser, så den måste läsas före eventuella standardfiler.
+* Verifierat med `sudo sshd -T`, att inloggning med lösenord nekas (`Permission denied (publickey)`), och att inloggning med nyckel fungerar.
+
+### Ej gjort
+
+* Övriga CIS-kontroller för Linux.
 
 ## Windows Server
 

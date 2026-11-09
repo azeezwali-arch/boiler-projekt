@@ -7,7 +7,14 @@
 * Mappar i `/srv/samba/` per avdelning, ägare root och gruppägare avdelningen. Rättigheterna är `3770` (SetGID och sticky bit, ingen åtkomst för andra).
 * Varje delning i `smb.conf` har `valid users = @grupp`, `create mask 0660`, `directory mask 0770` och `force group`.
 * Windows ansluter med `net use Z: \\192.168.50.50\ekonomi /user:erik`.
-* Erik kom åt `ekonomi`. Testen att han nekas i andra mappar är inte gjorda än.
+* Verifiering från Windows 11 med `net use`:
+
+| Test | Förväntat | Resultat |
+|---|---|---|
+| erik → `ekonomi` | Åtkomst | ✅ "The command completed successfully" |
+| erik → `ledning` | Nekas | ✅ Nekad |
+
+* Windows visar nekandet som "The password is invalid", trots att samma lösenord fungerade mot `ekonomi`. Erik är alltså **autentiserad** (rätt lösenord), men inte **auktoriserad** för `ledning`, eftersom `valid users = @ledning` stoppar honom.
 * Två lås ger Least Privilege: Sambas regler och Linux-rättigheterna på disk.
 
 ## Active Directory (chaslab.local)
