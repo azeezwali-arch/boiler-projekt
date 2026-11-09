@@ -3,7 +3,7 @@
 **Målmiljö:** Windows Server AD DS (`SRV-01-DC`) & Linux Samba (`Ubuntu-Server`)  
 **Senast uppdaterad:** 2026-11-08  
 
-## 1. Active Directory-struktur (Windows Server / Central Identitet)
+## Active Directory-struktur (Windows Server / Central Identitet)
 
 ### Domain controller
 Windows Server VM är utsedd till domain controller.
@@ -34,17 +34,41 @@ chaslab.local
 * `DL_Mapp_Logistik_RW`
 
 ### Användare
-*
+| Namn | Användare(@chaslab.local) | Avdelning | Grupp |
+| :--- | :--- | :--- | :--- |
+| Anna Testsson | `anna.testsson` | Ekonomi | `ekonomi` |
+| David Göransson | `david.goransson` | IT | `it` |
+| Adam Svensson | `adam.svensson` | Ledning | `ledning` |
+| Harry Jobbig | `harry.jobbig` | Logistik | `logistik` |
 
 ### Group Policy Objects (GPO)
 * `GPO_Share_Drive` - applicerad på OU:n `Jonkoping` för fildelning via drive mapping.
+Under "Drive Maps" är alla sökvägar för respektive avdelning tillagd:
+```
+\\srv-dc01\Ekonomi  
+\\srv-dc01\IT  
+\\srv-dc01\Ledning  
+\\srv-dc01\Logistik  
+```
+* Varje grupp har en egen mapp på en separat disk under E:\Shares\ som autentiserade användare kan se i utforskaren, Inheritence är disabled & endast korrekt avdelning är tillagd samt "SYSTEM" & "Administrators" under "security" för avdelningens mapp.
 
 ### Password Policy
-* Lösenordskomplexitet
-* Kontoutlåsning
-* Intervall på lösenordsbyte
+**GPO:n *Password Policy*, länkad till chaslab.local med Link Order 1 så att den vinner över Default Domain Policy där följande är konfigurerat:**
+| Inställning | Värde |
+|---|---|
+| Minimum password length | 14 |
+| Maximum password age | 42 dagar |
+| Minimum password age | 30 dag |
+| Account lockout threshold | 5 försök |
+| Complexity requirements | Enabled |
+| Account lockout duration | 10 minuter |
+| Allow Administrator account lockout | Enabled |
+| Reset account lockout counter after | 10 minuter |
 
-## 2. Nginx
+
+## Linux
+
+### Nginx
 
 Nginx används som webbserver på Linux-servern (`Ubuntu-Server`)
 
@@ -77,7 +101,7 @@ server {
 ```
 ---
 
-## 3. Samba
+## Samba
 Samba installeras på Linux-servern (`Ubuntu-Server`) & används för att tillhandahålla en säker och centraliserad nätverksfildelning mellan Linux-servern och övriga klienter/servrar i företagsnätverket.
 
 ### Installation & Tjänstehantering
