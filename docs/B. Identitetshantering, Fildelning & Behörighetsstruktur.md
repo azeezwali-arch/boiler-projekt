@@ -5,22 +5,27 @@
 
 ## 1. Active Directory-struktur (Windows Server / Central Identitet)
 
+### Domain controller
+Windows Server VM är utsedd till domain controller.
+
 ### Organizational Units (OU)
 För att spegla företagets organisation har följande OU-struktur skapats i Active Directory (`chaslab.local`):
-* `FQDN chaslab.local`
-  * `OU=Skamtsido`
-    * `OU=Jonkoping`
-      * `OU=Ekonomi`
-      * `OU=IT`
-      * `OU=Ledning`
-      * `OU=Logistik`
 
+```
+chaslab.local
+├── Skamtsido
+└── Jonkoping
+    ├── Ledning
+    ├── Ekonomi
+    ├── IT
+    └── Logistik
+```
 ### Säkerhetsgrupper (Security Groups)
 **Global security groups**
-* `G_Ekonomi`: Medlemmar i företagsledningen.
-* `G_IT`: Medlemmar i företagsledningen.
-* `G_Ledning`: Medlemmar i företagsledningen.
-* `G_Logistik`: Medlemmar i företagsledningen.  
+* `G_Ekonomi`
+* `G_IT`
+* `G_Ledning`
+* `G_Logistik`  
 
 **Domain local security groups**
 * `DL_Mapp_Ekonomi_RW`
@@ -28,11 +33,16 @@ För att spegla företagets organisation har följande OU-struktur skapats i Act
 * `DL_Mapp_Ledning_RW`
 * `DL_Mapp_Logistik_RW`
 
+### Användare
+*
+
 ### Group Policy Objects (GPO)
-* `GPO_Share_Drive` - applicerad på OU:n `Jonkoping` för fildelning
+* `GPO_Share_Drive` - applicerad på OU:n `Jonkoping` för fildelning via drive mapping.
 
 ### Password Policy
-* 
+* Lösenordskomplexitet
+* Kontoutlåsning
+* Intervall på lösenordsbyte
 
 ## 2. Nginx
 
@@ -115,7 +125,7 @@ sudo chmod -R 3770 /srv/samba/ledning
 sudo chmod -R 3770 /srv/samba/ekonomi
 sudo chmod -R 3770 /srv/samba/it
 sudo chmod -R 3770 /srv/samba/logistik
-# För mappen share ska alla ha tillgång (3777)
+# Mappen share ska alla ha tillgång (3777)
 sudo chmod -R 3777 /srv/samba/share
 ```
 
@@ -189,19 +199,4 @@ directory mask = 3770
 writable = yes
 browsable = yes
 guest ok = no
-```
-
-**Brandväggsöppning:** För att Sambas trafik ska tillåtas behöver den öppnas i brandväggen:
-```
-sudo ufw allow Samba
-sudo ufw reload
-```
-
-**Verifiering & Validering:**
-```
-# Kontrollera syntax i smb.conf
-testparm
-
-# Kontrollera aktiva uppkopplingar
-sudo smbstatus
 ```
