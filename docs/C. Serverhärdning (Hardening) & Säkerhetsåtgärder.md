@@ -13,11 +13,12 @@ Behörighet 700 satt på /etc/shadow.
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 ```
-**Tillåter endast nödvändiga portar (SSH, HTTP/HTTPS)**
+**Tillåter endast nödvändiga portar (SSH, SMB/Samba & HTTP/HTTPS)**
 ```
 sudo ufw allow 22/tcp
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
+sudo ufw allow 445/tcp
 ```
 **Aktivera brandväggen och verifiera aktiva regler**
 ```
