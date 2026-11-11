@@ -31,6 +31,8 @@ PASS_MAX_DAYS 90
 PASS_MIN_DAYS 7
 PASS_WARN_AGE 14
 ```
+## FGPP
+Applicerad på Domain Admins & G_it
 
 ## SSH & Shadow härdning
 I filen `/etc/ssh/sshd.config`:
