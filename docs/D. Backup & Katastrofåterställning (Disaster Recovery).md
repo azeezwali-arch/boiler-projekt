@@ -39,4 +39,108 @@ auto@ubuntu-lab:~$ sha256sum -c /tmp/kritisk.txt.sha256
 auto@ubuntu-lab:~$ 
 
 ```
-Windows
+## Windows
+**NOTIS!** Vi börjar direkt med felsökning. Windows är väldigt petig att policyn följs i alla inloggningar. Spelar ingen roll vart det ligger och vilken server eller konto. Den vägrar! Rättigheter måste passa smb-kontot som loggar in också! Alltså skapade en användare `backupuser` med villkoren från `Default Domain Policy` och det är `Chassy1992!!..` (14 långt, med stor bokstav, nummer och 4 st tecken). Slängde även `backupuser` i gruppen `Administrator` lokalt. `cmdkey /add:192.168.50.50 /user:backupuser /pass:"Chassy1992!!.."` för att lägga in en användare för smb servern. Glöm inte dubbelverkställa rättigheter och tvinga den att hålla kvar!
+```
+sudo chown -R backupuser:backupuser /srv/samba/backups
+sudo chmod -R 2770 /srv/samba/backups
+
+sudo nano /etc/samba/smb.conf
+
+[backups]
+   path = /srv/samba/backups
+   valid users = backupuser
+   read only = no
+   browsable = yes
+   force user = backupuser
+   force group = backupuser
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
+```
+Felsökning över!
+### Testar med lättare filer
+
+Vi har installerat WSB (Windows Server Backup) och ska testa att skapa 3 filer i `C:\Users\Administrator\Documents\BackupTest`. På bilden, ignorera checksums filerna tills vidare
+
+![BackupTest](/img/Backuptest.png)
+-
+Om man organiserar filerna rätt så står det "Dessa filer Visar att backupen funkar" :)
+
+Nu testkör vi WSB!.....Nej! vänta, skapa användare och slänga den i rätt grupp!
+```
+Powershell
+# Så att den får köra behröighet att köra "djupare" saker
+Add-ADGroupMember -Identity "Administrators" -Members "backupuser"
+# skadar inte att ha en egen grupp till den
+Add-ADGroupMember -Identity "Backup Operators" -Members "backupuser"
+```
+
+Om Windows Server somnar, så kan man köra detta
+
+```
+powercfg /change monitor-timeout-ac 0
+powercfg /change standby-timeout-ac 0
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "InactivityTimeoutSecs" -Value 0
+```
+Poff! Så försvann filerna (förutom checksums, dem räddade vi!)
+![poff!](/img/poff.png)
+-
+WSB till räddningen! Men vänta nu! Hur såg backupen ut? Vi kommer köra "Backup Once" men man kör lite som man är instruerad till. Nu kommer bilder!
+
+Ignorera testerna! Man lär sig av misstag och tester! Klicka på "Back once" och hädanefter är mycket självförklarat. Så jag tänker inte dumförklara er!
+![WSB_dash](/img/WSB_Dash.png)
+-
+![backup_once](/img/backup_once.png)
+-
+![Custom WSB](/img/Custom_WSB.png)
+-
+![Select WSB](/img/Select_WSB.png)
+-
+![Selected WSB](/img/Selected_WSB.png)
+-
+![dest wb](/img/dest_wsb.png)
+-
+OBS! Här kan en inloggningsruta dyka upp! Släng in `backupuser` och lösenordet!
+![Remote_WSB](/img/Remote_WSB.png)
+-
+![Done WSB](/img/Done_WSB.png)
+-
+Detta kan ta en stund!
+![](/img/WSB_Progress.png)
+
+Sådär! Vänta tills det är klart och då bör vi ha en recovery händelse. I mitt fall är det en längst ner! Vi ska klicka på `recovery`. Notera att tiden för backupen är `2026-11-11 16:20`
+
+![WSB_dash](/img/Recover_WSBDASH.png)
+-
+![Recover loc](/img/Recovery_location.png)
+-
+![Recover share](/img/Recovery_share.png)
+-
+![](/img/recovery_pathway.png)
+-
+![](/img/Recovery_date.png)
+-
+![](/img/Select_recovery.png)
+-
+Sökvägen är då `C:\Users\Administrator\Documents\BackupTest`
+![](/img/Recovery_options.png)
+-
+![](/img/Recovery_confirm.png)
+-
+Kan ta lite tid!
+![](/img/recovery_progress.png)
+-
+
+Vi flyttar oss till powershell eller mer specifik till mappen!
+![](/img/Recovery_success.png)
+-
+Ajjemen! Men vi ska kolla om det har blivit manipulerat eller ändrad i backupen! Konstigt att det står `Öppna i Terminal` på svenska.
+
+![](/img/Terminalen_powershell.png)
+-
+Då ska vi se. Det ska dyka upp en powershell-ruta. Notera att vi har skapat sha256 och en .txt checksum-filer. Sha256 är för ubuntu om man vill göra det där och Windows kan läsa .txt . Men ska se om den hittar filerna med checksum.txt? Kör/Klistra in detta: `Get-FileHash *.txt | Format-Table -AutoSize`
+
+![](/img/Checksum_windows.png)
+Ajjemen! Där satt den! Inga konstigheter här inte!

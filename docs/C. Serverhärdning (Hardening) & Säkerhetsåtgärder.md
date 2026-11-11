@@ -41,7 +41,44 @@ PasswordAuthentication yes #<----- Notera att jag har tillfälligt på password 
 MaxAuthTries 3
 #MaxSessions 10
 ```
-**Övriga Linux-härdningar:**
+**Lynis "low hanging fruit" Härdning:** Körde Lynis och fick 69 poäng på CIS-standarden. Jag installerade `fail2ban`, `ufw` och `AIDE`
+
+* **Fail2Ban:** Används mest att skydda SSH-inloggningsförsök. Man sätter in hur många försök man får ha på sig att logga in och ev. lägga tid time-out tid så att man inte är utelåst i evigheter. Detta är för att skydda mot botar eller människor som försöker brute force attackera SSH.
+
+* **UFW(Uncomplictated Fire-Wall):** Den har vi redan gjort. Vilken tur att man har förkunskap! 
+
+* **AIDE (Advanced Intrusion Detection Environment):** Den gör ett fingertryck på alla känsliga filer och system. Den varnar om den har ändrats utan godkännande. Kan få mejl eller notis men kräver lite extra kunskaper och konfigurationer.
+
+Man kör `sudo aide --init`. Notera att det kan ta lång tid! Så gör detta när servern kan stå och tugga själv!
+
+Men ska vi kolla slutrappporten med dessa installerat?
+
+```
+Lynis security scan details:
+
+  Scan mode:
+  Normal [▆]  Forensics [ ]  Integration [ ]  Pentest [ ]
+
+  Lynis modules:
+  - Compliance status      [?]
+  - Security audit         [V]
+  - Vulnerability scan     [V]
+
+  Details:
+  Hardening index : 67 [#############       ]
+  Tests performed : 276
+  Plugins enabled : 1
+
+  Software components:
+  - Firewall               [V]
+  - Intrusion software     [V]
+  - Malware scanner        [V]
+
+  Files:
+  - Test and debug information      : /var/log/lynis.log
+  - Report data                     : /var/log/lynis-report.dat
+```
+Vad i?.......Ja, det kan vara så att den har hittat/uppdaterat sin CIS-data. Hmm, intressant. Mycket kan hända på skrivande stund!
 ```
 #Shadow-härdning och SSH-nycklar rättigheter/härdning
 # Sätt rättigheter på SSH-katalogen och auktoriserade nycklar
