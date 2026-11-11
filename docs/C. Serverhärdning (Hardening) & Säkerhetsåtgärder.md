@@ -5,8 +5,6 @@ SMBv1 & NTLMv.
 
 # Linux
 
-Behörighet 700 satt på /etc/shadow.
-
 ## Brandväggsregler
 **Standardpolicy, blockera inkommande, tillåt utgående trafik**
 ```
@@ -34,14 +32,23 @@ PASS_MIN_DAYS 7
 PASS_WARN_AGE 14
 ```
 
-## SSH härdning
+## SSH & Shadow härdning
 I filen `/etc/ssh/sshd.config`:
 ```
 PermitRootLogin no
 PasswordAuthentication yes (SSH-nycklar används ej, annars no)
 MaxAuthTries 3
 ```
-Behörighet 600 satt på SSH-nycklar.
+```
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+```
+
+Lösenordsfilen /etc/shadow. 
+```
+sudo chown root:shadow /etc/shadow
+sudo chmod 600 /etc/shadow
+```
 
 ## Filsystemmoduler
 Modulspärr i filen `/etc/modprobe.d/disable-filesystems.conf`
