@@ -6,7 +6,7 @@
 | `it_david` | IT | `it_david` | `it` | `/usr/sbin/nologin` | `\\192.168.50.50\it` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `ledning_adam` | Ledning | `ledning_adam` | `ledning` | `/usr/sbin/nologin` | `\\192.168.50.50\Ledning` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `log_harry` | Logistik | `log_harry` | `logistik` | `/usr/sbin/nologin` | `\\192.168.50.50\Logistik` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
-### Windows/AD
+### Windows/AD-konton
 | Namn | Användare(@chaslab.local) | Avdelning | Grupp | Behörighet |
 | :--- | :--- | :--- | :--- | :--- |
 | Anna Testsson | `anna.testsson` | Ekonomi | `ekonomi` |
@@ -22,3 +22,5 @@ Namn| UNC (Windows) | URI (Linux/MacOS) | Local/Mount |
 | Ledning | `\\192.168.50.50\ledning` | `smb://192.168.50.50/ledning` | `/srv/samba/ledning` |
 | Logistik | `\\192.168.50.50\logistik`| `smb://192.168.50.50/logistik` |  `/srv/samba/logistik` |
 ### Windows
+
+Notis! Lägg strukturen här!

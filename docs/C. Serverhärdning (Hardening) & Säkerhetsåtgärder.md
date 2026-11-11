@@ -93,3 +93,25 @@ Klicka Apply och sedan OK.
 
 Vid mer info om fil och mappstruktur var vänligen att hänvisa till dokumentationen [Identitetshantering, Fildelning & Behörighetsstruktur](/docs/B.%20Identitetshantering,%20Fildelning%20&%20Behörighetsstruktur.md).
 
+<ins>**Men här kommer ett bildgalleri!**</ins>
+
+
+
+Vi kan börja med att vi har gjort grupper till vardera grupper och ort/organisation. Men i detta fallet räcker det att ändra på `Default domain policy` som täcker hela servern med en standard policy om det inte har angetts andra policies i grupper eller via password settings/FGPP.
+
+Men börja att gå till `Group Policy Management` eller kör/run as `gpmc.msc`. Som det kanske låter så kan man länka, skapa, redigera GPOs. I detta fallet så har vi dykt rakt på sagda `Default domain policy` och börjar ändra! Följ "sökvägen" för att komma rätt.
+
+![Default policy](/img/Default%20domain%20policy%20password%20policy.png)
+-
+Efter de kan man köra `account lock-out policy` så att man inte blir brute-force attackerad på konton men samtidigt inte bli utlåst för evighet för att någon ville låsa ut ett eller flera konton med dåliga intentioner.
+
+![account lock-out](/img/Default%20domain%20policy%20account%20lockout.png)
+-
+Vi går vidare till FGPP för att finlira lite känsligare användarkonton så som IT och adminstratörer. Gå till `Server Dashboard` och klicka på `Tools` och sedan `Active Directory Adminstrative Center`. Där så följer man bara sökvägen som visas på bilden nedan. Annars är det `Password settings container` -> (Högerklicka) Klicka "new" och där kan man skapa `Password settings` (FGPP).
+
+![ADAC path](/img/ADAC%20pathway.png)
+-
+Jag har redan skapat en `Password Settings` och har redan fyllt i den, med standarden/härdning från CIS och andra härdningsorganisationer.
+
+![FGPP](/img/FGPP.png)
+-

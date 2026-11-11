@@ -231,5 +231,37 @@ PS C:\WINDOWS\system32>
 
 <ins>**Bild på strukturen, användare och grupper i SRV-DC01/chaslab.local**</ins>
 
-Bilder kan ibland säga mer än 1000 ord!
-![Strukturen för AD](/img/AD-struktur.png)
+Här har vi Strukturen för vår hela domän! Mappar och sökvägar kommer vara ganska likt hur denna bild ser ut. Ska vi gå vidare och se?
+
+![AD-struktur](/img/AD-struktur.png)
+-
+Men först och främst så kan man skapa en lagringsplats. Här kan man göra på olika sätt. Men i detta fall så har vi skapat en extra virtuell HDD som sätts som bokstav `D:` som vi MÅSTE nämna/sätta etikett. Annars kan Windows bli lite sur.
+
+Med detta sagt. Vi testar att göra en enkel eller att det finns en sökväg att använda för Linux om den inte vill samarbeta med AD/SMB. Här kör vi `Domain local` grupp som kopplas till respektive grupper/avdelningar (Grupper länkat till grupper). Detta möjliggör att vi kan styra vilka som får tillgång till sina respektive lagring och få tillgång till den gemensamma lagringen. Första bilden visar att autensierade kan åtminstonne navigera men inte skapa eller radera rotmappen och sen när dem väl kommer in så ser dem sina mappar som deras avdelningar är tilldelade till och dock kan dem inte radera mapparna, inte heller den gemensamma mappen då dem inte har `Full control` behörighet. Första bilden visar rättigheterna på rotmappen `Shares` och andra är en bild på en av avdelningar, i detta fallet `ekonomi`
+
+![DL-example](/img/DL_Shares-example.png)
+
+![DL-ekonomi](/img/DL_shares-ekonomi.png)
+-
+Sen kan man navigera ditt via att gå till IP-numret (`\\192.168.50.100\shares`) eller domänvägen (`\\SRV-DC01.chaslab.local\shares`). Bilden nedan visar att vi är inloggad i kontot `Anna Testsson` och tillhör gruppen `ekonomi`. Skriver in domännamnet/vägen och ser att jag endast ser mappen `ekonomi` och `gemensam`.
+
+![Anna](/img/Anna_Testsson.png)
+-
+Okej, men vad kan vi göra för att lättare automisera nätverkslagring/platser för Windows-användare? Ja! Vi kan använda GPO för att mappa mappar/enheter. Ja, på engelska blir "Map drives/folders". Visst, man kan köra våra Domain local delning men krävs lite mer skripting.
+
+I alla fall, skapa GPO för skälet att länka dem till respektive grupper senare. Alltså vi använder GPO för att länka lagringplatser till varsin/respektive grupp. Men först kan vi kolla översikten! (<ins>**Notera att vi har redan gjort grovjobbet på "Domain Local" delning och därmed har vi gjort alla behörigheter och sånt på mapparna**</ins>)
+
+![GPO Share Drive](/img/GPO-shares-drive.png)
+-
+Återigen, notera att vi har `authenticated users` i denna delning, vilket Windows server smart nog fattar att detta betyder användare som kan logga in helt enkelt. Man ser även att vi har angett att den ska monteras på `S:`. Men ska vi kolla nogrannare? Men först! Se på bilden att jag har lagt en GPO precis "under" orten `jonkoping` och kallar den `GPO_Shares_Drive`. Vi ska ändra den självklart och som vanlig så måste navigera Windows fina "tree navigation"!
+
+![GPE Drive](/img/GPO_GPME_Drives%20maps.png)
+-
+Som ni kanske ser så har jag redan lagt in detta. Men ja, högerklicka och klicka "new" och sedan "mapped drive". Sen kan vi se hur det kan se ut när vi konfiguerar mappen/enheten!
+
+![S:](/img/GPO_Drive_Auth-Users_S.png)
+-
+Windows gillar sina etiketter! Glöm inte att köra `Action: Update`. Nu bör Anna Testsson bara se mappen `ekonomi` och `gemensam`!
+
+![Drive Anna](/img/Anna_Testsson_S_drive.png)
+-
