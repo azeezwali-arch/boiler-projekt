@@ -16,7 +16,7 @@ TriggeredBy: ○ ssh.socket
        Docs: man:sshd(8)
              man:sshd_config(5)
 ```
-* **Formulerad Prompt:** 
+* **Formulerad Prompt:**  **Google Gemini (Hydrogen Medel), 2026-11-16**
 ```
  Jag får följande felmeddelande på min Ubuntu Server vid start av SSH: auto@ubuntu-lab:~$ systemctl status ssh
 
