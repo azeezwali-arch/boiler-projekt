@@ -18,6 +18,26 @@ TriggeredBy: ○ ssh.socket
 
 **OBS! Körde Google Gemini's tillfällig chatt-funktion och webbläsaren stängdes ner. Gjorde samma prompt men gör samma sak på olika skede bara.**
 
+**Chatt-prompt**
+```
+Jag får följande felmeddelande på min Ubuntu Server vid start av SSH: auto@ubuntu-lab:~$ systemctl status ssh
+
+○ ssh.service - OpenBSD Secure Shell server
+
+     Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
+
+     Active: inactive (dead)
+
+TriggeredBy: ○ ssh.socket
+
+       Docs: man:sshd(8)
+
+             man:sshd_config(5)
+
+auto@ubuntu-lab:~$ 
+
+. Vad är den mest sannolika orsaken och hur åtgärdar jag det? 
+```
 **Google Gemini's svar**
 -
 ```
