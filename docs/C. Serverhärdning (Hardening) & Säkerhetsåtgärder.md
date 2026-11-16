@@ -2,6 +2,8 @@
 **Hashad lösenord:** På Autoinstall.yaml så har jag hashat lösenord så att det ej går att avläsa direkt/plain-text.
 **Specifierade behörigheter:** Vid mer info, kolla dokumentationen [B. Identitetshantering, Fildelning & Behörighetsstruktur](/docs/B.%20Identitetshantering,%20Fildelning%20&%20Behörighetsstruktur.md). Men att avskilja användare och grupper till respektive mappar och filer förhindrar olovlig åtkomst.
 
+
+
 # Säkerhetsåtgärder
 
 ## Linux
@@ -29,7 +31,34 @@ To                         Action      From
 3702/udp (Wsdd (v6))       ALLOW IN    Anywhere (v6)             
 5357/tcp (Wsdd (v6))       ALLOW IN    Anywhere (v6)       
 ```
+**Ubuntu Telemetri:**
+Ubuntus Telemetritjänst försöker köra och gå igenom brandväggen, även om man inte ville ha den igång eller nekade alla telemetri. Detta kan räknas som en väldigt lågrisk men härdning i alla fall.
 
+```
+#Stäng av och maskera sökvägen så att den inte hittar tjänsten
+systemctl --user stop ubuntu-insights-collect.service
+systemctl --user mask ubuntu-insights-collect.service 
+systemctl --user stop ubuntu-insights-collect.timer
+systemctl --user mask ubuntu-insights-collect.timer
+systemctl --user status ubuntu-insights-collect.service
+○ ubuntu-insights-collect.service
+     Loaded: masked (Reason: Unit ubuntu-insights-collect.service is masked.)
+     Active: inactive (dead)
+systemctl --user status ubuntu-insights-collect.timer 
+○ ubuntu-insights-collect.timer
+     Loaded: masked (Reason: Unit ubuntu-insights-collect.timer is masked.)
+     Active: inactive (dead) since Wed 2026-10-14 16:10:03 CEST; 7min ago
+   Duration: 1min 43.943s
+ Invocation: be3e6a4fa57d4f709f681e3400f6b4b7
+    Trigger: n/a
+
+
+#Gör detta även i "Systemnivå", Inte bara användare
+sudo systemctl stop ubuntu-insights-collect.service 2>/dev/null || true
+sudo systemctl mask ubuntu-insights-collect.service 2>/dev/null || true
+sudo systemctl stop ubuntu-insights-collect.timer 2>/dev/null || true
+sudo systemctl mask ubuntu-insights-collect.timer 2>/dev/null || true
+```
 **SSH-härdning:** Har fixat sshd(SSH Daemon), att det inte har `PermitRootLogin no`. Alltså inte tillåta direkt logga in med root och kommer stänger av `PasswordAuthentication no` så att man inte kan använda "vanliga" lösenord och använder SSH-nycklar och deras lösenord. Bra att tillägga hur många misslyckade inloggningsförsök för att hindra brute-force attacker ` MaxAuthTries 3`
 ```
 sudo nano /etc/ssh/sshd_config
