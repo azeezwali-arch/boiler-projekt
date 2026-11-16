@@ -1,7 +1,7 @@
-# Simulera fel för AI
+## AI-Felsökningslogg
 
-Stoppade SSH;
-
+**Problem/Felmeddelande:** 
+```
 auto@ubuntu-lab:~$ sudo systemctl stop sshd.service sshd.socket
 [sudo: authenticate] Password:     
 Failed to stop sshd.socket: Unit sshd.socket not loaded.
@@ -15,12 +15,10 @@ auto@ubuntu-lab:~$ systemctl status ssh
 TriggeredBy: ○ ssh.socket
        Docs: man:sshd(8)
              man:sshd_config(5)
-
-**OBS! Körde Google Gemini's tillfällig chatt-funktion och webbläsaren stängdes ner. Gjorde samma prompt men gör samma sak på olika skede bara.**
-
-**Chatt-prompt**
 ```
-Jag får följande felmeddelande på min Ubuntu Server vid start av SSH: auto@ubuntu-lab:~$ systemctl status ssh
+* **Formulerad Prompt:** 
+```
+ Jag får följande felmeddelande på min Ubuntu Server vid start av SSH: auto@ubuntu-lab:~$ systemctl status ssh
 
 ○ ssh.service - OpenBSD Secure Shell server
 
@@ -38,16 +36,8 @@ auto@ubuntu-lab:~$
 
 . Vad är den mest sannolika orsaken och hur åtgärdar jag det? 
 ```
-**Google Gemini's svar**
--
+* **AI-verktygets förslag:**
 ```
-Detta är egentligen inte ett felmeddelande, utan en statusrapport som visar att både SSH-tjänsten (ssh.service) och dess utlösare (ssh.socket) är avstängda och inaktiverade.
-
-Från och med nyare versioner av Ubuntu (inklusive Ubuntu 24.04 LTS) använder systemet socket-baserad aktivering som standard. Det innebär att ssh.service ligger vilande (disabled / inactive) för att spara minne tills en klient faktiskt försöker ansluta, varpå ssh.socket väcker tjänsten. I din utdata ser du dock en tom ring (○) framför TriggeredBy: ○ ssh.socket, vilket betyder att även själva socket-lyssnaren är stoppad och inte kommer att starta automatiskt vid omstart.
-Lösning 1: Aktivera och starta ssh.socket (Ubuntus standardmetod)
-
-Det enklaste och mest resurssnåla sättet att åtgärda detta är att aktivera ssh.socket så att systemet börjar lyssna på port 22 igen.
-
     Aktivera och starta socket-tjänsten:
     Kör följande kommando för att både starta lyssnaren direkt och se till att den startar automatiskt vid nästa omstart:
     Bash
@@ -65,8 +55,6 @@ Det enklaste och mest resurssnåla sättet att åtgärda detta är att aktivera 
     Verifiering: Nu ska symbolen längst upp till vänster vara en fylld grön prick (● ssh.socket) och raden Active: ska visa active (listening).
 
 Lösning 2: Återgå till klassisk ssh.service (om du har anpassat port eller IP)
-
-Om du har ändrat Port eller ListenAddress i /etc/ssh/sshd_config kan Ubuntus ssh.socket ibland ignorera inställningarna eftersom socket-enheten styr porten separat. Då är det bättre att stänga av socket-läget och köra ssh.service traditionellt dygnet runt.
 
     Stoppa och inaktivera ssh.socket:
     Bash
@@ -90,9 +78,11 @@ Om du har ändrat Port eller ListenAddress i /etc/ssh/sshd_config kan Ubuntus ss
 
     Verifiering: Om konfigurationen är felfri ger kommandot ingen utdata alls och återgår direkt till kommandoprompten. Om något är fel skrivs exakt radnummer och felorsak ut.
 ```
-**Ubuntu terminalen**
--
-``` 
+* **Kritisk granskning & Verifiering:** Inga konstigheter. Stängde ju bara av SSH. Lite för mycket gissande dock på tanke att jag gav den endast loggen som visade faktiskt att den var avstängd
+  * **Fungerade förslaget?** Ja, det fungerade utan problem.
+  * **Innehöll förslaget hallucinationer eller osäkra kommandon?** Nej, inte vad som kändes orimligt eller oresonabelt.
+* **Slutgiltig åtgärd:** 
+```
 auto@ubuntu-lab:~$ sudo sshd -t
 auto@ubuntu-lab:~$ sudo systemctl enable --now ssh.socket
 auto@ubuntu-lab:~$ ssh auto@localhost
@@ -126,6 +116,3 @@ applicable law.
 auto@ubuntu-lab:~$ ^C
 auto@ubuntu-lab:~$ 
 ```
-
-## Slutsats
-Jag stängde ner SSH och dess socket. Den hittade direkt felet och kommandon kördes utan problem och allt funkar igen. Men den tror att jag har gjort massa grejer. Men ja, täcker väl alla "vanliga" fel så säga? Inget direkt input eller felaktigheter men mycket spekulationer om vad felet kan vara som sagt.
