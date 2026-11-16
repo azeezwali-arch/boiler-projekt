@@ -4,9 +4,10 @@
 
 
 
-# Säkerhetsåtgärder
+## Säkerhetsåtgärder
 
-## Linux
+### Linux
+
 **Linux brandväggen UFW:** Har installerat `UFW`. Har låst upp "Nginx Full", "SSH/OpenSSH", Samba och Wsdd. Även tillagt att default incoming är `deny` men default outgoing är default `allow`. Wsdd är så att Windows kan se Samba delning via sina funktioner på utforskaren. Annars kan man manuellt skriva sökvägen men Wsdd gör så att det kan se det automatiskt på Windows.
 
 ```
@@ -131,7 +132,8 @@ sudo apt install -y unattended-upgrades update-notifier-common
 # Aktivera automatisk hämtning och installation. Hämtar säkerhetsuppdateringar och frågar om det är nödvändigt att inteagera med säkerhetsuppdateringen
 sudo dpkg-reconfigure --priority=low unattended-upgrades
 ```
-## Windows Server 2025
+---
+### Windows Server 2025
 
 **Avaktivera föråldrade protokoll för SMB/Samba:** 
 ```
@@ -168,16 +170,16 @@ Vi kan börja med att vi har gjort grupper till vardera grupper och ort/organisa
 Men börja att gå till `Group Policy Management` eller kör/run as `gpmc.msc`. Som det kanske låter så kan man länka, skapa, redigera GPOs. I detta fallet så har vi dykt rakt på sagda `Default domain policy` och börjar ändra! Följ "sökvägen" för att komma rätt.
 
 ![Default policy](/img/Default%20domain%20policy%20password%20policy.png)
--
+---
 Efter de kan man köra `account lock-out policy` så att man inte blir brute-force attackerad på konton men samtidigt inte bli utlåst för evighet för att någon ville låsa ut ett eller flera konton med dåliga intentioner.
 
 ![account lock-out](/img/Default%20domain%20policy%20account%20lockout.png)
--
+---
 Vi går vidare till FGPP för att finlira lite känsligare användarkonton så som IT och adminstratörer. Gå till `Server Dashboard` och klicka på `Tools` och sedan `Active Directory Adminstrative Center`. Där så följer man bara sökvägen som visas på bilden nedan. Annars är det `Password settings container` -> (Högerklicka) Klicka "new" och där kan man skapa `Password settings` (FGPP).
 
 ![ADAC path](/img/ADAC%20pathway.png)
--
+---
 Jag har redan skapat en `Password Settings` och har redan fyllt i den, med standarden/härdning från CIS och andra härdningsorganisationer.
 
 ![FGPP](/img/FGPP.png)
--
+---

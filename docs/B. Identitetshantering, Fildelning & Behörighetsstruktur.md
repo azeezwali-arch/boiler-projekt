@@ -7,6 +7,7 @@
 | `ledning_adam` | Ledning | `ledning_adam` | `ledning` | `/usr/sbin/nologin` | `\\192.168.50.50\Ledning` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `log_harry` | Logistik | `log_harry` | `logistik` | `/usr/sbin/nologin` | `\\192.168.50.50\Logistik` Läs/Skriv/Exekvering & Traversing (Sticky bit) (3770 <--> rwxrwx---T) |
 | `backupuser` | Backup/Admin | `backupuser` | - | - | `\\192.168.50.50\backups` Läs/Skriv/Exekvering & Traversing (SETGID) (2770) <--> (rwxrws---) |
+---
 ### Windows/AD-konton
 | Namn | Användare(@chaslab.local) | Avdelning | Grupp | Behörighet/Mappar |
 | :--- | :--- | :--- | :--- | :--- |
@@ -16,6 +17,7 @@
 | Harry Jobbig | `harry.jobbig` | Logistik | `logistik & DL_logistik` | `logistik` & `Gemensam` |
 | Administrator | `Administrator (Lokal konto)` | Administrator | `administrator` | `*` |
 | backupuser | `backupuser (Lokal konto)` | Administrator | `administrator` & `Backup operator` | `*` |
+---
 # Fildelning och sökvägar
 ### Linux/SMB
 Namn| UNC (Windows) | URI (Linux/MacOS) | Local/Mount |
@@ -25,6 +27,7 @@ Namn| UNC (Windows) | URI (Linux/MacOS) | Local/Mount |
 | Ledning | `\\192.168.50.50\ledning` | `smb://192.168.50.50/ledning` | `/srv/samba/ledning` |
 | Logistik | `\\192.168.50.50\logistik`| `smb://192.168.50.50/logistik` |  `/srv/samba/logistik` |
 | Backups | `\\192.168.50.50\backups` | `smb://192.168.50.50/backups` | `/srv/samba/backups` |
+---
 ### Windows Server
 OBS! Om man kör via Windows server DNS så kan man antingen gå till `SRV-DC01.chaslab.local` eller bara `chaslab.local`. Men alla pekar mot `\\192.168.50.100` på ett eller annat sätt! `Gemensam` mappen är tilldelad till alla AD-konton!`\\192.168.50.100\Shares\Gemensam`.
 
@@ -34,3 +37,4 @@ OBS! Om man kör via Windows server DNS så kan man antingen gå till `SRV-DC01.
 | \\192.168.50.100\it | D:/Shares/it | `G_it` | `it & Gemensam` | `S:`|
 | ------\ledning | ------/ledning | `G_ledning` | ------------ | `S:` |
 | ------\logistik | ------/logistik | `G_logistik` | ------------ | `S:` |
+---

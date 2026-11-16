@@ -1,7 +1,7 @@
 # Serverinstallation & Systemkonfiguration
-## **Summering**
+## Summering
 
-## Installation och Konfiguration
+### Installation och Konfiguration
 
 * **Virtuell hårdvara:** Körs i VMware Workstation/Virtualbox med virtuella nätverkskort för NAT (internetåtkomst och paket)
 * **Partitionering:** Automatisk standardlayout baserad på LVM via Subiquity (storage: `layout: name: lvm`), vilket skapar standardpartitioner för boot och en LVM-volymgrupp för roten.   
@@ -10,11 +10,13 @@
 * **Felsökning vid installation:** Installationsguiden startade automatiskt innan VHD-filen hann monteras i filsystemet. Åtgärden var att ställa in språk och tangentbord i guiden, stänga guiden tillfälligt, montera VHD:n manuellt via skrivbordet/terminalen så att installationsprogrammet kom åt YAML-filen, och därefter starta om installationsprocessen med autoinstall aktivt.
 * **Brandvägg:** UFW och därmed är SSH också inlagd i brandväggen
 
+---
 ### NGINX
 Vi har satt upp en webbserver via NGINX web server. Vi ställde in så att man kan flertals sidor och att den inte når eller krockar med default hemsidan.
 
 * **Paket & Tjänst:** Nginx installerades via APT och aktiverades för automatisk start vid systemboot.
-  - BASH
+  
+BASH
 ```
 sudo apt update && sudo apt install nginx
 systemctl enable --now nginx
@@ -43,6 +45,7 @@ Just nu lyssnar den på port 80 från serverns IP `192.168.50.50:80` och dess ro
 
  * **Felsökning:** Som ovanstående text. Stäng av default och gör egen conf/fil som hänvisar till rätt ställen, annars så visar/kapar `nginx default page` vad som visas!
  
+ ---
 ### Samba/SMB
 
 * **Struktur och mappar:** `/srv/samba/{ledning,ekonomi,it,logistik}` skapades för respektive grupp och användare. Var vänlig att hänvisa till dokumentationen [Identitetshantering, Fildelning & Behörighetsstruktur](/docs/B.%20Identitetshantering,%20Fildelning%20&%20Behörighetsstruktur.md) för mer info.
@@ -81,6 +84,8 @@ sudo smbpasswd -a ledning_adam
 sudo smbpasswd -a log_harry
 sudo ufw allow 'samba'
 ```
+
+---
 #### <ins>/etc/samba/smb.conf</ins>
 ```
 [Ekonomi]
@@ -110,6 +115,8 @@ sudo ufw allow 'samba'
    valid users = @logistik
    read only = no
 ```
+
+---
 * **Felsökning:** Windows 11 har lite stränga regler gällande konton och nätverk. Så fick flitigt använda vissa kommandon. Vill man ha gemensam mapp så får man tills vidare stänga av signatur-checkar eller att man gör en "stängd" gemensam-mapp. Men i detta syfte så har vi tills vidare bara avdelningarna.
 
   Om man nu vill köra med "gästkonton" eller "anon":
@@ -191,6 +198,8 @@ Vi har även lagt till Windows Server 2025 i detta projekt. Där kommer vi fixa 
 **Konfiguration**
 * DC-namn: SRV-DC01
 * Domän/FQDN: chaslab.local
+
+---
 Här kommer en lista på vad som är installerat på SRV-DC01. Men kortfattat, det viktigaste är ju AD DS, DNS och dem förinstallerade så som Antivirus(Defender) eller Grupphantering.
 ```
 PS C:\WINDOWS\system32> Get-WindowsFeature | Where-Object Installed | Select-Object DisplayName, Name
@@ -231,10 +240,10 @@ PS C:\WINDOWS\system32>
 
 <ins>**Bild på strukturen, användare och grupper i SRV-DC01/chaslab.local**</ins>
 
-Här har vi Strukturen för vår hela domän! Mappar och sökvägar kommer vara ganska likt hur denna bild ser ut. Ska vi gå vidare och se?
+Här har vi strukturen för vår hela domän! Mappar och sökvägar kommer vara ganska likt hur denna bild ser ut. Ska vi gå vidare och se?
 
 ![AD-struktur](/img/AD-struktur.png)
--
+---
 Men först och främst så kan man skapa en lagringsplats. Här kan man göra på olika sätt. Men i detta fall så har vi skapat en extra virtuell HDD som sätts som bokstav `D:` som vi MÅSTE nämna/sätta etikett. Annars kan Windows bli lite sur.
 
 Med detta sagt. Vi testar att göra en enkel eller att det finns en sökväg att använda för Linux om den inte vill samarbeta med AD/SMB. Här kör vi `Domain local` grupp som kopplas till respektive grupper/avdelningar (Grupper länkat till grupper). Detta möjliggör att vi kan styra vilka som får tillgång till sina respektive lagring och få tillgång till den gemensamma lagringen. Första bilden visar att autensierade kan åtminstonne navigera men inte skapa eller radera rotmappen och sen när dem väl kommer in så ser dem sina mappar som deras avdelningar är tilldelade till och dock kan dem inte radera mapparna, inte heller den gemensamma mappen då dem inte har `Full control` behörighet. Första bilden visar rättigheterna på rotmappen `Shares` och andra är en bild på en av avdelningar, i detta fallet `ekonomi`
@@ -242,26 +251,26 @@ Med detta sagt. Vi testar att göra en enkel eller att det finns en sökväg att
 ![DL-example](/img/DL_Shares-example.png)
 
 ![DL-ekonomi](/img/DL_shares-ekonomi.png)
--
+---
 Sen kan man navigera ditt via att gå till IP-numret (`\\192.168.50.100\shares`) eller domänvägen (`\\SRV-DC01.chaslab.local\shares`). Bilden nedan visar att vi är inloggad i kontot `Anna Testsson` och tillhör gruppen `ekonomi`. Skriver in domännamnet/vägen och ser att jag endast ser mappen `ekonomi` och `gemensam`.
 
 ![Anna](/img/Anna_Testsson.png)
--
+---
 Okej, men vad kan vi göra för att lättare automisera nätverkslagring/platser för Windows-användare? Ja! Vi kan använda GPO för att mappa mappar/enheter. Ja, på engelska blir "Map drives/folders". Visst, man kan köra våra Domain local delning men krävs lite mer skripting.
 
 I alla fall, skapa GPO för skälet att länka dem till respektive grupper senare. Alltså vi använder GPO för att länka lagringplatser till varsin/respektive grupp. Men först kan vi kolla översikten! (<ins>**Notera att vi har redan gjort grovjobbet på "Domain Local" delning och därmed har vi gjort alla behörigheter och sånt på mapparna**</ins>)
 
 ![GPO Share Drive](/img/GPO-shares-drive.png)
--
+---
 Återigen, notera att vi har `authenticated users` i denna delning, vilket Windows server smart nog fattar att detta betyder användare som kan logga in helt enkelt. Man ser även att vi har angett att den ska monteras på `S:`. Men ska vi kolla nogrannare? Men först! Se på bilden att jag har lagt en GPO precis "under" orten `jonkoping` och kallar den `GPO_Shares_Drive`. Vi ska ändra den självklart och som vanlig så måste navigera Windows fina "tree navigation"!
 
 ![GPE Drive](/img/GPO_GPME_Drives%20maps.png)
--
+---
 Som ni kanske ser så har jag redan lagt in detta. Men ja, högerklicka och klicka "new" och sedan "mapped drive". Sen kan vi se hur det kan se ut när vi konfiguerar mappen/enheten!
 
 ![S:](/img/GPO_Drive_Auth-Users_S.png)
--
+---
 Windows gillar sina etiketter! Glöm inte att köra `Action: Update`. Nu bör Anna Testsson bara se mappen `ekonomi` och `gemensam`!
 
 ![Drive Anna](/img/Anna_Testsson_S_drive.png)
--
+---
