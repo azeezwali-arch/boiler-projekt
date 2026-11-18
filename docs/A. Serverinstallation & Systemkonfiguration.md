@@ -28,7 +28,8 @@ sudo ufw allow 'Nginx Full'
 Konfigurationen granskades för att bekräfta att raden `include /etc/nginx/sites-enabled/*;` är aktiv så att egna webbplatsfiler läses in.
 
 - **Webbplatskonfiguration (`/etc/nginx/sites-enabled/my-site`):**
-```nginx
+```
+nginx
 server {
     listen 80;
     root /projekt;
@@ -53,7 +54,8 @@ Webbservern lyssnar på port 80 (`192.168.50.50:80`) med rotmappen `/projekt` oc
 - **Resurser och Definitioner:** Mappar, grupper och användare konfigurerades i terminalen och delades ut längst ned i `/etc/samba/smb.conf`.
 
 #### Ubuntu-terminalen
-```bash
+```
+bash
 sudo apt update && sudo apt install samba
 sudo groupadd ledning
 sudo groupadd ekonomi
@@ -89,7 +91,9 @@ sudo ufw allow 'Samba'
 ```
 
 #### `/etc/samba/smb.conf`
-```ini
+```
+ini
+
 [Ekonomi]
    comment = Skämt & Sido - Ekonomi
    path = /srv/samba/ekonomi
@@ -120,7 +124,8 @@ sudo ufw allow 'Samba'
 ```
 
 - **Felsökning (Windows-klienter):** Windows 11 har strikta säkerhetskrav för SMB-anslutningar (kräver signering och blockerar osäkra gästinloggningar). Om man i testsyfte behöver tillåta gäståtkomst körs följande i **PowerShell (Admin)**:
-```powershell
+```
+powershell
 # Kontrollera nuvarande status
 Get-SmbClientConfiguration | Select RequireSecuritySignature, EnableInsecureGuestLogons
 
@@ -143,7 +148,8 @@ Vid byte av inloggningsuppgifter mot Samba i Windows behöver gamla sessioner re
 - **Virtuellt nätverk:** NAT (`VMnet8`), CIDR: `192.168.50.0/24`, Subnet: `255.255.255.0`, Gateway: `192.168.50.2`.
 - **Gränssnitt & Statisk IP:** Nätverkskortet `ens33` har statisk IP `192.168.50.50/24`, default gateway `192.168.50.2` och DNS `8.8.8.8`.
 - **Hantering via Netplan:** Konfigurationsfilen ligger i `/etc/netplan/00-installer-config.yaml`:
-```yaml
+```
+yaml
 network:
   version: 2
   renderer: networkd
@@ -163,7 +169,7 @@ network:
 - **Felsökning (Konflikt med GNOME NetworkManager):** Eftersom Ubuntu Desktop användes försökte `NetworkManager` hantera nätverkskortet via DHCP. Åtgärden var att koppla bort `ens33` från NetworkManager så att Netplan via `systemd-networkd` fick ensam kontroll över gränssnittet.
 - **Verifiering:** `ip a show ens33` bekräftade statisk IP, `ip route` bekräftade gateway och `resolvectl status` bekräftade DNS-uppslag:
 
-```text
+```
 sudo netplan status
      Online state: online
     DNS Addresses: 127.0.0.53 (stub)
@@ -205,7 +211,8 @@ Windows Server 2025 installerades med grafiskt gränssnitt (Desktop Experience) 
 
 #### Installerade roller och funktioner (`SRV-DC01`)
 Verifierat med PowerShell (`Get-WindowsFeature | Where-Object Installed`):
-```powershell
+```
+powershell
 PS C:\WINDOWS\system32> Get-WindowsFeature | Where-Object Installed | Select-Object DisplayName, Name
 
 DisplayName                                    Name

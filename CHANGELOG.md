@@ -4,7 +4,7 @@ Alla större ändringar, konfigurationer och uppdateringar i driftdokumentatione
 
 ## [2026-11-18]
 ### Added
-- Färdigställt dokumentationen kring AI-användning, datasekretess och reflektioner i `E. Tillämpning av AI-verktyg.md` (Kursmål 13).
+- Färdigställt dokumentationen kring AI-användning, datasekretess och reflektioner i `E. Tillämpning av AI-verktyg.md`.
 - Skapat och fyllt i `README.md` med serveröversikt, IP-plan (`192.168.50.0/24`) och länkar till dokument A–E.
 - Integrerat verifierande skärmdumpar från Windows Server 2025 (AD-struktur, GPO-mappning av `S:`, lösenordspolicyer och WSB-återställning) i dokument A, C och D.
 
@@ -12,7 +12,7 @@ Alla större ändringar, konfigurationer och uppdateringar i driftdokumentatione
 - Korrigerat YAML-indentering i Netplan (`/etc/netplan/00-installer-config.yaml`) samt UFW- och `tar`-kommandon i dokument A och D.
 - Justerat relativa bildsökvägar (`../img/`) och rättighetsnotation (`rwxrws---` för SetGID `2770`) i dokument B.
 - Rensat stavfel och överflödig text genomgående i dokument A–E.
-
+- Städat lite extra
 ---
 
 ## [2026-11-16]

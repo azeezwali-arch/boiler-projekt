@@ -4,7 +4,8 @@
 
 ### 1. Felsökning av SSH (`ssh.service` vs. `ssh.socket`)
 - **Problem / Felmeddelande:**
-```bash
+```
+bash
 auto@ubuntu-lab:~$ sudo systemctl stop sshd.service sshd.socket
 [sudo: authenticate] Password:     
 Failed to stop sshd.socket: Unit sshd.socket not loaded.
@@ -21,7 +22,7 @@ TriggeredBy: ○ ssh.socket
 ```
 
 - **Formulerad Prompt (Google Gemini – Hydrogen Medel, 2026-11-16):**
-```text
+```
 Jag får följande felmeddelande på min Ubuntu vid start av SSH: 
 auto@ubuntu-lab:~$ systemctl status ssh
 ○ ssh.service - OpenBSD Secure Shell server
@@ -35,7 +36,7 @@ Vad är den mest sannolika orsaken och hur åtgärdar jag det?
 ```
 
 - **AI-verktygets förslag:**
-```text
+```
 Lösning 1: Aktivera och starta socket-tjänsten:
 sudo systemctl enable --now ssh.socket
 Verifiering: systemctl status ssh.socket (Active: active (listening)).
@@ -52,7 +53,8 @@ Verifiering: sudo sshd -t samt systemctl status ssh.
   - **Innehöll förslaget hallucinationer eller osäkra kommandon?** Nej.
 
 - **Slutgiltig åtgärd:**
-```bash
+```
+bash
 auto@ubuntu-lab:~$ sudo sshd -t
 auto@ubuntu-lab:~$ sudo systemctl enable --now ssh.socket
 auto@ubuntu-lab:~$ ssh auto@localhost
@@ -87,7 +89,7 @@ Skriv ett Bash-skript för Ubuntu som skapar användaren sftpuser, sätter hemka
 Ett avsiktligt indenteringsfel (två mellanslag för mycket framför `addresses`) infördes i Netplan-filen för att testa AI:ns felsökningsförmåga.
 
 - **Formulerad Prompt:**
-```text
+```
 sudo netplan try och den visar mig detta? "Error in network definition: /etc/netplan/00-installer-config.yaml: Invalid YAML: inconsistent indentation". Jag kör Ubuntu 26.04.1. Här är YAML för netplan:
 network:
   version: 2
@@ -106,7 +108,7 @@ network:
 ### 4. Automatisera logganalys (`check_failed_logins.sh`)
 - **Problem / Behov:** Skapa ett återanvändbart Bash-skript (`check_failed_logins.sh`) som filtrerar fram misslyckade SSH-inloggningar utan irrelevant systembrus på Ubuntu 26.04.1.
 - **Formulerad Prompt:**
-```text
+```
 Ge mig ett grep- eller awk-kommando för Ubuntu 26.04.1 som filtrerar fram alla misslyckade SSH-inloggningsförsök i systemloggen.
 ```
 - **AI-verktygets förslag:** AI föreslog `grep "Failed" /var/log/auth.log`.
