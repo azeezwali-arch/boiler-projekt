@@ -184,3 +184,72 @@ AI föreslog kommandot `grep "Failed" /var/log/auth.log`.
 
 * **Åtgärd:**
   Skapade och sparade Bash-skriptet `check_failed_logins.sh` (med `chmod +x`) som använder `sudo journalctl -t sshd --no-pager` i kombination med `awk '/Failed password|Invalid user/'` för ren kolumnformatering samt `grep -cE` för summering.
+
+# AI-användning i Boiler-room
+
+## Dokumentation av AI-användning
+
+1. **Användningsfall / Syfte:** Främst, för min NPF/Arbetsminne. Har svårigheter att "hålla" bollar i luften. Annars är det vanliga. Kommandon, felsökning, källor (som jag själv kan läsa/titta på. e.g. Youtube eller länk till källan), kodgranskining (Har man gjort för många mellanslag eller felstavad kommando?). Helt enkelt en databas jag kan prata med.
+
+2. **Verktyg & Modell:** (Google Gemini Hydrogen och Argon | Gemini Notebook LLM)
+
+3. **Prompt / Metod:** Var specifik eller var frågande men rikta att man vill ha svar just på detta. Rätta gärna till AI:n! T.ex. "Förstår varför inte detta funkar?! Kan du gå genom denna logg och kommando för att se om jag har gjort något fel". Ge den en snabbare väg till lösningen/svaret!`och "Hmmm, du har fått denna fel, tror jag. Jag har XYZ igång och även denna kommando är utdaterad. Jag använder Ubuntu --version/distro". För mig personligen användes AI för kontextspecifika kommandon, förflyttning och struktering av en samling av data. Även fråga om kommandon är "best practice".
+
+4. Data som matats in: Jag har självklart undvikit allt som inte är "VM" innehåll. Så inte mina SSH nycklar, Tokens och annat som kopplar mitt system eller jag som person. Annars är det "VM" saker som jag lägger in. Eftersom detta är ett "testlab" så är det inte värst farligt att mata in känslig data. Men! Kom ihåg att man har brännt lösenord eller nycklar som man har använt på testlab/VMs och/eller man har matat in de. Notera att det är en testlab och därmed följ riktlinjerna som företaget kräver. Nedan kommer jag fråga AI vad vi har pratat om hittils angående vad för känslig data som har matats in och sedan klistra in det.
+
+```
+Översikt: Data som matats in i AI-verktyget
+
+    Syntetiska labblösenord
+
+    Vad som matades in: Tillfälliga testlösenord i isolerad labbmiljö (Chassy1992!!.. och Sommar2026!).
+
+    Risknivå och bedömning: Ingen risk mot skarp drift. Lösenorden används enbart i isolerade VM-labbar och återanvänds inte i riktiga system.
+
+    Interna labb-IP och domäner
+
+    Vad som matades in: Privata IP-adresser i 192.168.50.x-serien (192.168.50.50 och 192.168.50.2) samt fiktiv labbdomän (chaslab.local).
+
+    Risknivå och bedömning: Ingen risk (syntetisk data). Privata nätverksadresser enligt RFC 1918 som inte går att nå utifrån över internet.
+
+    Anonymiserade felmeddelanden och YAML
+
+    Vad som matades in: Generiska systemutskrifter från Netplan och SSH (sshd_config) med fiktiva testkonton (sftpuser och eko_anna).
+
+    Risknivå och bedömning: Ingen risk. All konfigurationsdata är avidentifierad och saknar koppling till skarp infrastruktur.
+
+    Sammanfattning för dokumentationen
+
+    Syntetisk och anonymiserad labbdata: Endast avidentifierade felmeddelanden, generiska YAML-konfigurationer, privata test-IP-adresser (192.168.50.0/24) samt fiktiva testkonton (sftpuser, eko_anna) och temporära labblösenord har använts i prompterna.
+
+    Säkerhetsåtgärder: Inga privata SSH-nycklar, skarpa produktionsuppgifter eller identifierbara personuppgifter (PII) har matats in i verktyget. Dessutom har övergång skett till en 100 % lokal AI-modell (Ollama) på egen hårdvara för att helt eliminera extern dataexponering.
+```
+
+5. Resultat & Värde: Tid sparades oehört mycket! Att leta runt efter kommandon som man glömde bort från igår eller att man behöver konsolidera källor som man själv ska granska. Alltså, kvalitén på hur arbetet blir. Det är upp till personen bakom prompten. Man ska alltid sätta regler för sig självt. T.ex. AI är ett verktyg, inte mirakelmaskin! AI kan hjälpa dig på vägen men inte ta hela resan åt dig. Förstår du inte vad du gör så kommer inte AI ge dig rätt lösning eller svar till slut. Precis som människor så kan AI också hjärnspöken, eller är det dataspöken? Helt enkelt, det går snabbare att göra saker med AI men det betyder inte att det alltid blir rätt!
+
+Själv har jag använt det för att dubbelkolla att man har stavat rätt. Kanske få bättre kommandon eller att man har inte missat något, e.g. säkerhet eller "best practice" och om man är på prompten så kan man felsöka snabbt med AI!
+
+6. Begränsningar & Lärdomar: Det som den felade mest på, var faktiskt att den inte hade "nyaste" träningsdata och även om den gjorde webbsökning för att uppdatera så sparade den inte det i sitt minne och förlitade sig på kontext/chatt-minnet! Då blir det frustrerande konversationer med AI ibland. Ja, man kan köra en kontext/minnes fil varje gång man ska avsluta för dagen men ja, om du inte har automatiserat detta så blir det ganska jobbigt till slut. 
+
+Sen har den heller inte all kontext och vetskap som vi, människor som ska utfärda detta. Så ibland blir det väldigt knasigt. T.ex. att den tar Ubuntu Server istället för Ubuntu Desktop och därmed förmodar att vi inte har GUI eller andra saker som inte finns i Ubuntu Server eller att ett konfig är lite utdaterad, e.g. `netplan (routes vs gateway). Så lärdomen är att AI är inte perfekt och man får verkligen styra den rätt och även om man gjort allting rätt så kan den fortfarande hallucinera och hitta på saker! Me de sagd, så ska vi ironiskt nog be AI lista fram vad vi har rättat den på! (Ber om ursäkt för mitt guldfisksminne! Det är därför man dokumenterar!)
+
+```
+Ja, vid några tillfällen har du fått rätta mig eller styra upp mina antaganden – och varje gång har det berott på att jag antingen gissade fel om din lokala labbmiljö eller generaliserade för mycket.De tillfällen du har rättat eller styrt upp mig
+Ubuntu Desktop vs. Ubuntu Server (Boiler Room & minnesfilerna)   
+
+Mitt misstag: Eftersom projektet handlade om serverdrift och infrastruktur skrev jag Ubuntu Server 26.04.1 både i AI-loggboken för Kursmål 13 och i din nedladdningsbara Markdown-fil.   
+
+Din rättelse: Du påpekade rakt av att ni faktiskt kör Ubuntu Desktop (och bad om en uppdaterad JSON-fil samtidigt). Det är en viktig teknisk skillnad i praktiken eftersom Ubuntu Desktop som standard använder NetworkManager i bakgrunden istället för enbart systemd-networkd.   Enhetsbokstaven B: i Windows Server Backup (WSB)   
+
+Mitt misstag: När Windows Server Backup klagade på "share location is invalid" listade jag generella felorsaker (fel IP-adress, stavfel eller att Samba inte var igång) utifrån ett standardexempel.   
+
+Din rättelse: Du förtydligade att Samba-utdelningen redan var monterad som B: på Windows Server. Det gjorde att vi kunde peka ut den verkliga orsaken: WSB körs under systemkontot SYSTEM och kan inte använda användarmonterade enhetsbokstäver, utan kräver en ren UNC-sökväg (\\192.168.50.50\backups).
+
+Förtydligandet om att du inte hade skapat SSH-nyckel ännu   
+Vad som hände: Inför genomgången av CIS Benchmarks (där PasswordAuthentication no ingår i härdningen) varnade du mig i förväg: "Notera att jag har skapat INTE en nyckel för Linux/Ubuntu än!".   
+Effekten: Utan den påminnelsen hade ett rakt CIS-skript låst dig ute från maskinen, så vi lade in generering och överföring av en ed25519-nyckel som absolut första steg.
+Individuella fotnoter för Python, Terraform och AnsibleMitt misstag: När du bad om källhänvisning för meningen om automationsspråk slog jag ihop hänvisningen i slutet av meningen ("...Python, Terraform eller Ansible").Din rättelse: Du påpekade att varje enskilt verktyg behövde sin egen separata, upphöjda fotnot (Pythonˣ, Terraformʸ eller Ansibleᶻ) för att följa numreringen i din egen källförteckning.
+-->Den planerade "fällan" med SFTP ChrootDirectory<--   
+Vad som hände: I övning 5 bad du mig medvetet generera ett felaktigt Bash-skript (där sftpuser fick ägarskap till sin egen chroot-mapp istället för root) så att du kunde identifiera felet manuellt och dokumentera avvikelsen i din felsökningslogg.   
+```
+Ser ni där!? Den tog workshopen "Den planerade fällan" som ett fel eller rättelse i sig självt. Alltså vi skulle göra ett medvetet fel men den tog med det som ett fel/error ändå! Kunde inte kommit på en bättre timing!
