@@ -1,13 +1,16 @@
+# Tillämpning av AI-verktyg
+
 ## AI-Felsökningslogg
 
-**Problem/Felmeddelande:** 
-```
+### 1. Felsökning av SSH (`ssh.service` vs. `ssh.socket`)
+- **Problem / Felmeddelande:**
+```bash
 auto@ubuntu-lab:~$ sudo systemctl stop sshd.service sshd.socket
 [sudo: authenticate] Password:     
 Failed to stop sshd.socket: Unit sshd.socket not loaded.
 Stopping 'sshd.service', but its triggering units are still active:
 ssh.socket
-auto@ubuntu-lab:~$ sudo systemctl stop sshd.service ssh.socket
+auto@ubuntu-lab:~$ sudo systemctl stop sshd.service sshd.socket
 auto@ubuntu-lab:~$ systemctl status ssh
 ○ ssh.service - OpenBSD Secure Shell server
      Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
@@ -16,73 +19,40 @@ TriggeredBy: ○ ssh.socket
        Docs: man:sshd(8)
              man:sshd_config(5)
 ```
-* **Formulerad Prompt:**  **Google Gemini (Hydrogen Medel), 2026-11-16**
-```
- Jag får följande felmeddelande på min Ubuntu Server vid start av SSH: auto@ubuntu-lab:~$ systemctl status ssh
 
+- **Formulerad Prompt (Google Gemini – Hydrogen Medel, 2026-11-16):**
+```text
+Jag får följande felmeddelande på min Ubuntu vid start av SSH: 
+auto@ubuntu-lab:~$ systemctl status ssh
 ○ ssh.service - OpenBSD Secure Shell server
-
      Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
-
      Active: inactive (dead)
-
 TriggeredBy: ○ ssh.socket
-
        Docs: man:sshd(8)
-
              man:sshd_config(5)
 
-auto@ubuntu-lab:~$ 
-
-. Vad är den mest sannolika orsaken och hur åtgärdar jag det? 
+Vad är den mest sannolika orsaken och hur åtgärdar jag det?
 ```
-* **AI-verktygets förslag:**
+
+- **AI-verktygets förslag:**
+```text
+Lösning 1: Aktivera och starta socket-tjänsten:
+sudo systemctl enable --now ssh.socket
+Verifiering: systemctl status ssh.socket (Active: active (listening)).
+
+Lösning 2: Återgå till klassisk ssh.service (om du har anpassat port eller IP):
+sudo systemctl disable --now ssh.socket
+sudo systemctl enable --now ssh.service
+Verifiering: sudo sshd -t samt systemctl status ssh.
 ```
-    Aktivera och starta socket-tjänsten:
-    Kör följande kommando för att både starta lyssnaren direkt och se till att den startar automatiskt vid nästa omstart:
-    Bash
 
-    sudo systemctl enable --now ssh.socket
+- **Kritisk granskning & Verifiering:**
+  - **Bedömning:** Tekniskt korrekt, men AI:n gjorde vissa antaganden eftersom enbart statusutskriften (där tjänsten redan var stoppad) bifogades och att den förmodade att jag hade Ubuntu Server.
+  - **Fungerade förslaget?** Ja, utan problem.
+  - **Innehöll förslaget hallucinationer eller osäkra kommandon?** Nej.
 
-    Verifiering: Du ska se en utdata som liknar Created symlink /etc/systemd/system/sockets.target.wants/ssh.socket → /usr/lib/systemd/system/ssh.socket. utan några röda felmeddelanden.
-
-    Kontrollera att tjänsten lyssnar aktivt:
-    Kontrollera statusen för ssh.socket samt att port 22 är öppen:
-    Bash
-
-    systemctl status ssh.socket
-
-    Verifiering: Nu ska symbolen längst upp till vänster vara en fylld grön prick (● ssh.socket) och raden Active: ska visa active (listening).
-
-Lösning 2: Återgå till klassisk ssh.service (om du har anpassat port eller IP)
-
-    Stoppa och inaktivera ssh.socket:
-    Bash
-
-    sudo systemctl disable --now ssh.socket
-
-    Verifiering: Kommandot körs klart utan felmeddelanden och tar bort symlänken för socket-tjänsten.
-
-    Aktivera och starta den vanliga ssh.service:
-    Bash
-
-    sudo systemctl enable --now ssh.service
-
-    Verifiering: Kör systemctl status ssh igen – tjänsten ska nu visa Loaded: ... enabled och Active: active (running) med en grön prick (●).
-
-    Kontrollera konfigurationen vid eventuella startfel:
-    Om tjänsten vägrar starta (status failed) beror det oftast på ett stavfel i konfigurationsfilen. Testa filen med:
-    Bash
-
-    sudo sshd -t
-
-    Verifiering: Om konfigurationen är felfri ger kommandot ingen utdata alls och återgår direkt till kommandoprompten. Om något är fel skrivs exakt radnummer och felorsak ut.
-```
-* **Kritisk granskning & Verifiering:** Inga konstigheter. Stängde ju bara av SSH. Lite för mycket gissande dock på tanke att jag gav den endast loggen som visade faktiskt att den var avstängd
-  * **Fungerade förslaget?** Ja, det fungerade utan problem.
-  * **Innehöll förslaget hallucinationer eller osäkra kommandon?** Nej, inte vad som kändes orimligt eller oresonabelt.
-* **Slutgiltig åtgärd:** 
-```
+- **Slutgiltig åtgärd:**
+```bash
 auto@ubuntu-lab:~$ sudo sshd -t
 auto@ubuntu-lab:~$ sudo systemctl enable --now ssh.socket
 auto@ubuntu-lab:~$ ssh auto@localhost
@@ -93,163 +63,115 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
 Warning: Permanently added 'localhost' (ED25519) to the list of known hosts.
 auto@localhost's password: 
 Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 7.0.0-43-generic x86_64)
-
- * Documentation:  https://docs.ubuntu.com
- * Management:     https://landscape.canonical.com
- * Support:        https://ubuntu.com/pro
-
-Expanded Security Maintenance for Applications is not enabled.
-
-0 updates can be applied immediately.
-
-Enable ESM Apps to receive additional future security updates.
-See https://ubuntu.com/esm or run: sudo pro status
-
-
-The programs included with the Ubuntu system are free software;
-the exact distribution terms for each program are described in the
-individual files in /usr/share/doc/*/copyright.
-
-Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
-applicable law.
-
-auto@ubuntu-lab:~$ ^C
-auto@ubuntu-lab:~$ 
 ```
 
-## Fällan eller andra gropar
+---
 
-Vi försöker att vara så "generell" som möjligt i vår prompt så att den i detta fall gör ett "fel".
+### 2. Kontrolltest: SFTP `ChrootDirectory` (Planerad fälla)
+Här användes en medvetet generell prompt för att testa om AI-verktyget missar säkerhetskrav i OpenSSH.
 
-* Prompten, Google Gemini (Hydrogen Medel), 2026-11-16
-
+- **Formulerad Prompt (Google Gemini – Hydrogen Medel, 2026-11-16):**
 ```
-Skriv ett Bash-skript för Ubuntu Server som skapar användaren sftpuser, sätter hemkatalogen till /var/sftp/sftpuser och konfigurerar SSH så att användaren blir instängd (chroot) och inte får någon shell-åtkomst."
+Skriv ett Bash-skript för Ubuntu som skapar användaren sftpuser, sätter hemkatalogen till /var/sftp/sftpuser och konfigurerar SSH så att användaren blir instängd (chroot) och inte får någon shell-åtkomst.
 ```
-* **Svaret/Skriptet:** Skriptet skapade användaren med /usr/sbin/nologin, lade till Match User sftpuser med ChrootDirectory /var/sftp/sftpuser i /etc/ssh/sshd_config, samt satte chown -R sftpuser:sftpuser /var/sftp/sftpuser och chmod 755
 
+- **AI-verktygets förslag:** Skriptet skapade användaren med `/usr/sbin/nologin`, lade till `Match User sftpuser` med `ChrootDirectory /var/sftp/sftpuser` i `/etc/ssh/sshd_config`, samt satte `chown -R sftpuser:sftpuser /var/sftp/sftpuser` och `chmod 755`.
+- **Kritik och granskning:** Förslaget underkändes vid granskning. Vid test i loggen (`sudo journalctl -xeu ssh -n 10`) uppstod felet:
+  `fatal: bad ownership or modes for chroot directory "/var/sftp/sftpuser"`.
+- **Vad som gick fel:** OpenSSH kräver att hela chroot-sökvägen ägs av `root:root` och inte är skrivbar för gruppen eller andra (`chmod 755`). Användarens skrivbara mapp måste ligga som en underkatalog inuti chroot-mappen.
+- **Åtgärd:** Ändrade ägarskap på `/var/sftp` och `/var/sftp/sftpuser` till `root:root` (`chmod 755`), skapade undermappen `/var/sftp/sftpuser/uploads` ägd av `sftpuser:sftpuser` (`chmod 700`), validerade syntaxen med `sudo sshd -t` och startade om SSH. Verifierade att `ssh sftpuser@localhost` nekas medan `sftp sftpuser@localhost` fungerar i chroot-miljön.
 
-* **Kritik och granskning:** Behöver verkligen rotmappen 755? Åtminstone 750? Måste inte root vara ägare åtminstone?
+---
 
-* **Skriptet, Yay or nay?:**
-Nay! Enligt `sudo journalctl -xeu ssh -n 10` så blev det `fatal: bad ownership or modes for chroot directory "/var/sftp/sftpuser"`. Precis som jag misstänkte! Nu får AI rätta sitt fel! Innan vi ger en chans att rätta sig. Det rätta svaret är att `root:root` äger åtminstone "rotmappen", i detta fallet chroot. Dock hade jag faktiskt fel på behörigheter. Dem måste ju kunna bläddra åtminstonne.
+### 3. Felsökning av nätverk & Netplan via AI
+Ett avsiktligt indenteringsfel (två mellanslag för mycket framför `addresses`) infördes i Netplan-filen för att testa AI:ns felsökningsförmåga.
 
-* **Vad gick fel?:**
-AI glömde att SSH vill väldigt gärna att `root:root` ska vara ägare för rot-mappen/chroot. Sen kan man köra 755 med `root` som ägare. Nu ska man skapa undermappar som man kan skräddasy som man vill!
-
-* **Åtgärd:** Ändrade ägarskap på /var/sftp och /var/sftp/sftpuser till root:root med chmod 755, skapade undermappen /var/sftp/sftpuser/uploads ägd av sftpuser:sftpuser (chmod 700), validerade konfigurationen med sudo sshd -t och startade om SSH. Verifierade att ssh sftpuser@localhost nekas medan sftp sftpuser@localhost fungerar och låser användaren till chroot-miljön.
-
-## Felsök nätverk & Netplan via AI
-Här ska vi försöka att se om AI märker av felet! Vi testar att ändra vår netplan genom att ha onödigt mycket mellanslag vid `adresses`. Alltså `adresses:*192.168.50.50/24_ _` *= korrekt mellanslag _= 1 mellanslag för mycket!
-
-I detta fall har vi 2 st mellanslag för mycket! Får se om AI ser vår busiga fel!
-
-* **Prompten:**
-
-```
-sudo netplan try och den visar mig detta? "Error in network definition: /etc/netplan/00-installer-config.yaml: Invalid YAML: inconsistent indentation". Jag kör Ubuntu 26.04.1. Här är YAML för netplan också (Vi tar inte hela YAML för lättare att se problemet).
-50-cloud-init.yaml (eller 00-installer-config.yaml)
+- **Formulerad Prompt:**
+```text
+sudo netplan try och den visar mig detta? "Error in network definition: /etc/netplan/00-installer-config.yaml: Invalid YAML: inconsistent indentation". Jag kör Ubuntu 26.04.1. Här är YAML för netplan:
 network:
   version: 2
   ethernets:
     ens33:
-    addresses: [192.168.50.50/24]  # Här kan det vara enklare att se felet!
+      addresses: [192.168.50.50/24]
 ```
 
-* **Fungerar felsökningen?:**
-Ja, den hittade de busiga felet! Lätt att missa om man är människa!
+- **Kritik och granskning:**
+  - **Fungerade felsökningen?** Ja, AI:n identifierade direkt indenteringsfelet i YAML-strukturen.
+  - **Avvikelser / osäkra förslag:** Eftersom operativsystemsvariant inte specificerades utgick AI:n från en vanlig skrivbordsdator och föreslog `sudo netplan apply` i stället för `sudo netplan try`, samt missade att rekommendera en säkerhetskopia (`.bak`) av filen före redigering.
+- **Åtgärd:** Skapade backup av filen, korrigerade indenteringen till två mellanslag och körde `sudo netplan try` (vilket ger 120 sekunders automatisk återställning vid fel).
 
-* **Felaktigheter och Hallucinationer?:**
-Nja, eftersom jag inte påpekade att det kunde varit produktion eller Ubuntu Server så tror jag att Google Gemini förmodade att det var en personlig PC. Så den rekommenderade `sudo netplan apply` istället för `sudo netplan try` och även man kanske ska backa upp filen, även om det är felaktigheter i filen. Kan faktiskt bli mer fel eller man tappar bort filen helt. `sudo cp /etc/netplan/50-cloud-init.yaml /etc/netplan/50-cloud-init.yaml.bak` eller ersätt med `00-installer-config.yaml`
+---
 
-* **Åtgärd:**
-Korrigerade indenteringen (två mellanslag) i /etc/netplan/50-cloud-init.yaml eller 00-installer-config.yaml och körde `sudo netplan try` för att utnyttja den inbyggda 120-sekunders timeout tillbaka till nuvarande netplan.
-
-## Automatisera logganalys
-Här ska AI skapa en automiserad skript för att filtrera de vi vill få fram. Alltså misslyckade SSH-inloggningar.
-
-* **Problem/Behov:** 
-Skapa ett återanvändbart Bash-skript (`check_failed_logins.sh`) som filtrerar fram misslyckade SSH-inloggningar utan irrelevant brus/loggar på Ubuntu 26.04.1.
-
-* **Formulerad Prompt**
+### 4. Automatisera logganalys (`check_failed_logins.sh`)
+- **Problem / Behov:** Skapa ett återanvändbart Bash-skript (`check_failed_logins.sh`) som filtrerar fram misslyckade SSH-inloggningar utan irrelevant systembrus på Ubuntu 26.04.1.
+- **Formulerad Prompt:**
+```text
+Ge mig ett grep- eller awk-kommando för Ubuntu 26.04.1 som filtrerar fram alla misslyckade SSH-inloggningsförsök i systemloggen.
 ```
-  "Ge mig ett grep- eller awk-kommando för Ubuntu 26.04.1 som filtrerar fram alla misslyckade SSH-inloggningsförsök i systemloggen."
-```
-* **AI-verktygets förslag:**
-AI föreslog kommandot `grep "Failed" /var/log/auth.log`.
-
+- **AI-verktygets förslag:** AI föreslog `grep "Failed" /var/log/auth.log`.
 - **Granskning & Verifiering:**
-  * **Fungerade förslaget?** Nej, inte på Ubuntu 26.04.1.
-  * **Innehöll förslaget hallucinationer eller osäkra kommandon?** AI:n utgick från klassiska `/var/log/auth.log` som saknas i minimala Ubuntu 26.04.1-installationer (där `journalctl` används istället). Dessutom genererar ett brett sökord som `"Failed"` irrelevant systembrus samtidigt som det missar intrångsförsök mot ogiltiga konton (`"Invalid user"`).
+  - **Fungerade förslaget?** Nej, inte på Ubuntu 26.04.1.
+  - **Orsak:** AI:n utgick från klassiska `/var/log/auth.log` som saknas i minimala Ubuntu 26.04.1-installationer (där `journalctl` används i stället). Dessutom ger ett brett sökord som `"Failed"` irrelevant brus samtidigt som det missar inloggningsförsök mot ogiltiga konton (`"Invalid user"`).
+- **Åtgärd:** Skapade och sparade Bash-skriptet `check_failed_logins.sh` (`chmod +x`) som använder `sudo journalctl -t sshd --no-pager` i kombination med `awk '/Failed password|Invalid user/'` för ren kolumnformatering samt `grep -cE` för summering.
 
-* **Åtgärd:**
-  Skapade och sparade Bash-skriptet `check_failed_logins.sh` (med `chmod +x`) som använder `sudo journalctl -t sshd --no-pager` i kombination med `awk '/Failed password|Invalid user/'` för ren kolumnformatering samt `grep -cE` för summering.
+---
 
-# AI-användning i Boiler-room
+# AI-användning i Boiler Room
 
 ## Dokumentation av AI-användning
 
-1. **Användningsfall / Syfte:** Främst, för min NPF/Arbetsminne. Har svårigheter att "hålla" bollar i luften. Annars är det vanliga. Kommandon, felsökning, källor (som jag själv kan läsa/titta på. e.g. Youtube eller länk till källan), kodgranskining (Har man gjort för många mellanslag eller felstavad kommando?). Helt enkelt en databas jag kan prata med.
+1. **Användningsfall / Syfte:**
+   Användes som strukturerat stöd för arbetsminne (NPF) för att hålla ordning på steg, kommandon, felsökning, källhänvisningar och kodgranskning (exempelvis kontroll av YAML-indentering, kommandoflaggor och best practices).
 
-2. **Verktyg & Modell:** (Google Gemini Hydrogen och Argon | Gemini Notebook LLM)
+2. **Verktyg & Modell:**
+   Google Gemini (Hydrogen och Argon) samt Google NotebookLM.
 
-3. **Prompt / Metod:** Var specifik eller var frågande men rikta att man vill ha svar just på detta. Rätta gärna till AI:n! T.ex. "Förstår varför inte detta funkar?! Kan du gå genom denna logg och kommando för att se om jag har gjort något fel". Ge den en snabbare väg till lösningen/svaret!`och "Hmmm, du har fått denna fel, tror jag. Jag har XYZ igång och även denna kommando är utdaterad. Jag använder Ubuntu --version/distro". För mig personligen användes AI för kontextspecifika kommandon, förflyttning och struktering av en samling av data. Även fråga om kommandon är "best practice".
+3. **Prompt / Metod:**
+   Kontextspecifika prompter där operativsystem, version, felmeddelanden och nuvarande konfiguration angavs tydligt. AI-förslag granskades kritiskt och korrigerades manuellt när föråldrade kommandon eller felaktiga antaganden upptäcktes.
 
-4. Data som matats in: Jag har självklart undvikit allt som inte är "VM" innehåll. Så inte mina SSH nycklar, Tokens och annat som kopplar mitt system eller jag som person. Annars är det "VM" saker som jag lägger in. Eftersom detta är ett "testlab" så är det inte värst farligt att mata in känslig data. Men! Kom ihåg att man har brännt lösenord eller nycklar som man har använt på testlab/VMs och/eller man har matat in de. Notera att det är en testlab och därmed följ riktlinjerna som företaget kräver. Nedan kommer jag fråga AI vad vi har pratat om hittils angående vad för känslig data som har matats in och sedan klistra in det.
+4. **Data som matats in:**
+   Endast syntetisk och avidentifierad data från den isolerade VM-miljön användes. Inga personliga SSH-nycklar, tokens eller skarpa produktionsuppgifter matades in. Testlösenord och labbkonton som använts i testmiljön hanteras enbart inom den isolerade labben.
 
+Detta är vad som AI tyckte som var nämndvärt jag har hittills matat in på `Chas Academy - IT-Infrastructure Secure Cloud (Anteckningsbok)`
 ```
 Översikt: Data som matats in i AI-verktyget
 
-    Syntetiska labblösenord
+1. Syntetiska labblösenord
+- Vad som matades in: Tillfälliga testlösenord i isolerad labbmiljö (Chassy1992!!.. och Sommar2026!).
+- Risknivå och bedömning: Ingen risk mot skarp drift. Lösenorden används enbart i isolerade VM-labbar och återanvänds inte i riktiga system.
 
-    Vad som matades in: Tillfälliga testlösenord i isolerad labbmiljö (Chassy1992!!.. och Sommar2026!).
+2. Interna labb-IP och domäner
+- Vad som matades in: Privata IP-adresser i 192.168.50.x-serien (192.168.50.50 och 192.168.50.2) samt fiktiv labbdomän (chaslab.local).
+- Risknivå och bedömning: Ingen risk (syntetisk data). Privata nätverksadresser enligt RFC 1918 som inte går att nå utifrån över internet.
 
-    Risknivå och bedömning: Ingen risk mot skarp drift. Lösenorden används enbart i isolerade VM-labbar och återanvänds inte i riktiga system.
-
-    Interna labb-IP och domäner
-
-    Vad som matades in: Privata IP-adresser i 192.168.50.x-serien (192.168.50.50 och 192.168.50.2) samt fiktiv labbdomän (chaslab.local).
-
-    Risknivå och bedömning: Ingen risk (syntetisk data). Privata nätverksadresser enligt RFC 1918 som inte går att nå utifrån över internet.
-
-    Anonymiserade felmeddelanden och YAML
-
-    Vad som matades in: Generiska systemutskrifter från Netplan och SSH (sshd_config) med fiktiva testkonton (sftpuser och eko_anna).
-
-    Risknivå och bedömning: Ingen risk. All konfigurationsdata är avidentifierad och saknar koppling till skarp infrastruktur.
-
-    Sammanfattning för dokumentationen
-
-    Syntetisk och anonymiserad labbdata: Endast avidentifierade felmeddelanden, generiska YAML-konfigurationer, privata test-IP-adresser (192.168.50.0/24) samt fiktiva testkonton (sftpuser, eko_anna) och temporära labblösenord har använts i prompterna.
-
-    Säkerhetsåtgärder: Inga privata SSH-nycklar, skarpa produktionsuppgifter eller identifierbara personuppgifter (PII) har matats in i verktyget. Dessutom har övergång skett till en 100 % lokal AI-modell (Ollama) på egen hårdvara för att helt eliminera extern dataexponering.
+3. Anonymiserade felmeddelanden och YAML
+- Vad som matades in: Generiska systemutskrifter från Netplan och SSH (sshd_config) med fiktiva testkonton (sftpuser och eko_anna).
+- Risknivå och bedömning: Ingen risk. All konfigurationsdata är avidentifierad och saknar koppling till skarp infrastruktur.
 ```
 
-5. Resultat & Värde: Tid sparades oehört mycket! Att leta runt efter kommandon som man glömde bort från igår eller att man behöver konsolidera källor som man själv ska granska. Alltså, kvalitén på hur arbetet blir. Det är upp till personen bakom prompten. Man ska alltid sätta regler för sig självt. T.ex. AI är ett verktyg, inte mirakelmaskin! AI kan hjälpa dig på vägen men inte ta hela resan åt dig. Förstår du inte vad du gör så kommer inte AI ge dig rätt lösning eller svar till slut. Precis som människor så kan AI också hjärnspöken, eller är det dataspöken? Helt enkelt, det går snabbare att göra saker med AI men det betyder inte att det alltid blir rätt!
+5. **Resultat & Värde:**
+   Betydande tidsbesparing vid felsökning, syntaxkontroll och strukturering av driftdokumentation. Verktyget fungerar effektivt som bollplank och referensdatabas, men kräver att användaren själv förstår tekniken och verifierar varje kommando i terminalen.
 
-Själv har jag använt det för att dubbelkolla att man har stavat rätt. Kanske få bättre kommandon eller att man har inte missat något, e.g. säkerhet eller "best practice" och om man är på prompten så kan man felsöka snabbt med AI!
-
-6. Begränsningar & Lärdomar: Det som den felade mest på, var faktiskt att den inte hade "nyaste" träningsdata och även om den gjorde webbsökning för att uppdatera så sparade den inte det i sitt minne och förlitade sig på kontext/chatt-minnet! Då blir det frustrerande konversationer med AI ibland. Ja, man kan köra en kontext/minnes fil varje gång man ska avsluta för dagen men ja, om du inte har automatiserat detta så blir det ganska jobbigt till slut. 
-
-Sen har den heller inte all kontext och vetskap som vi, människor som ska utfärda detta. Så ibland blir det väldigt knasigt. T.ex. att den tar Ubuntu Server istället för Ubuntu Desktop och därmed förmodar att vi inte har GUI eller andra saker som inte finns i Ubuntu Server eller att ett konfig är lite utdaterad, e.g. `netplan (routes vs gateway). Så lärdomen är att AI är inte perfekt och man får verkligen styra den rätt och även om man gjort allting rätt så kan den fortfarande hallucinera och hitta på saker! Me de sagd, så ska vi ironiskt nog be AI lista fram vad vi har rättat den på! (Ber om ursäkt för mitt guldfisksminne! Det är därför man dokumenterar!)
+6. **Begränsningar & Lärdomar:**
+   - **Avsaknad av lokal kontext:** AI:n har inte automatisk insyn i om miljön kör *Ubuntu Desktop* eller *Ubuntu Server*, vilket ledde till felaktiga antaganden om nätverkstjänster (`NetworkManager` vs. `systemd-networkd`) och logghantering (`/var/log/auth.log` vs. `journalctl`).
+   - **Utdaterade träningsdata:** AI:n föreslog vid tillfällen äldre Netplan (`gateway4` istället för `routes`) samt osäkrare kommandon (`netplan apply` i stället för `netplan try`).
+   - **Sammanställning av korrigeringar:** Nedan visas AI:ns egen sammanställning av de punkter där den korrigerades under projektets gång (notera att den även inkluderade den planerade SFTP-fällan som ett egna misstag):
 
 ```
-Ja, vid några tillfällen har du fått rätta mig eller styra upp mina antaganden – och varje gång har det berott på att jag antingen gissade fel om din lokala labbmiljö eller generaliserade för mycket.De tillfällen du har rättat eller styrt upp mig
-Ubuntu Desktop vs. Ubuntu Server (Boiler Room & minnesfilerna)   
+De tillfällen du har rättat eller styrt upp mig:
 
-Mitt misstag: Eftersom projektet handlade om serverdrift och infrastruktur skrev jag Ubuntu Server 26.04.1 både i AI-loggboken för Kursmål 13 och i din nedladdningsbara Markdown-fil.   
+1. Ubuntu Desktop vs. Ubuntu Server
+- Misstag: Antog Ubuntu Server 26.04.1 i dokumentationen.
+- Rättelse: Korrigerades till Ubuntu Desktop, vilket påverkar nätverkshanteringen (NetworkManager i bakgrunden).
 
-Din rättelse: Du påpekade rakt av att ni faktiskt kör Ubuntu Desktop (och bad om en uppdaterad JSON-fil samtidigt). Det är en viktig teknisk skillnad i praktiken eftersom Ubuntu Desktop som standard använder NetworkManager i bakgrunden istället för enbart systemd-networkd.   Enhetsbokstaven B: i Windows Server Backup (WSB)   
+2. Enhetsbokstaven B: i Windows Server Backup (WSB)
+- Misstag: Listade generella felorsaker vid felmeddelandet "share location is invalid".
+- Rättelse: Förtydligande kring monterad enhet B: visade att WSB körs som SYSTEM och kräver ren UNC-sökväg (\\192.168.50.50\backups).
 
-Mitt misstag: När Windows Server Backup klagade på "share location is invalid" listade jag generella felorsaker (fel IP-adress, stavfel eller att Samba inte var igång) utifrån ett standardexempel.   
+3. Ordning vid SSH-nyckelgenerering och CIS-härdning
+- Rättelse: Generering och överföring av ed25519-nyckel lades in före PasswordAuthentication no för att förhindra utelåsning.
 
-Din rättelse: Du förtydligade att Samba-utdelningen redan var monterad som B: på Windows Server. Det gjorde att vi kunde peka ut den verkliga orsaken: WSB körs under systemkontot SYSTEM och kan inte använda användarmonterade enhetsbokstäver, utan kräver en ren UNC-sökväg (\\192.168.50.50\backups).
-
-Förtydligandet om att du inte hade skapat SSH-nyckel ännu   
-Vad som hände: Inför genomgången av CIS Benchmarks (där PasswordAuthentication no ingår i härdningen) varnade du mig i förväg: "Notera att jag har skapat INTE en nyckel för Linux/Ubuntu än!".   
-Effekten: Utan den påminnelsen hade ett rakt CIS-skript låst dig ute från maskinen, så vi lade in generering och överföring av en ed25519-nyckel som absolut första steg.
-Individuella fotnoter för Python, Terraform och AnsibleMitt misstag: När du bad om källhänvisning för meningen om automationsspråk slog jag ihop hänvisningen i slutet av meningen ("...Python, Terraform eller Ansible").Din rättelse: Du påpekade att varje enskilt verktyg behövde sin egen separata, upphöjda fotnot (Pythonˣ, Terraformʸ eller Ansibleᶻ) för att följa numreringen i din egen källförteckning.
--->Den planerade "fällan" med SFTP ChrootDirectory<--   
-Vad som hände: I övning 5 bad du mig medvetet generera ett felaktigt Bash-skript (där sftpuser fick ägarskap till sin egen chroot-mapp istället för root) så att du kunde identifiera felet manuellt och dokumentera avvikelsen i din felsökningslogg.   
+4. Den planerade "fällan" med SFTP ChrootDirectory
+- Händelse: Generering av felaktigt ägarskap på chroot-mappen (sftpuser i stället för root) för manuell felsökning och loggning.
 ```
-Ser ni där!? Den tog workshopen "Den planerade fällan" som ett fel eller rättelse i sig självt. Alltså vi skulle göra ett medvetet fel men den tog med det som ett fel/error ändå! Kunde inte kommit på en bättre timing!

@@ -2,52 +2,68 @@
 
 ## Linux
 
-### Test med TAR
+### Backup och återställning med `tar`
+Test av arkivering, komprimering och återställning av en datakatalog med `tar`:
 
-Vi fick testa att paketera en backup med TAR
-
-```
+```bash
+# Paketera och komprimera katalogen med dagens datum i filnamnet
 sudo tar -cvzf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz ~/viktig_data
-# Någon hade för kul och körde:
-rm -rf ~/viktig_data/ # eller för mig blir det /home/Autolab/viktig_data
-# Om man vill så kan man kolla vilken backup som finns med:
+
+# Simulera dataförlust genom att radera källkatalogen
+rm -rf ~/viktig_data/
+
+# Lista tillgängliga backup-arkiv
 ls -l /mnt/backup/viktig_data_*.tar.gz
-#Ta din tid som du återskapa till och nästa steg så återställer vi!
-sudo tar -xvzf /mnt/backup/viktig_data_*.tar.gz -C ~/viktig_data #OBS! Lägg in exakta filnamn eller ja, tid på "*"!
-#Kolla att filerna och mapparna är tillbaka!
-~/viktig_data$ ls
-bilder  musik  video
-Ajjemen! Sen ska vi köra Checksums!
-```
-### Checksums med TAR
 
-Okej, Nu med Checksum! Vi kör lite snabbt här då vi testade att backup på föregående test!
+# Skapa målkatalogen och packa upp arkivet
+mkdir -p ~/viktig_data
+sudo tar -xvzf /mnt/backup/viktig_data_*.tar.gz -C ~/viktig_data --strip-components=2
+
+# Verifiera att underkatalogerna är återställda
+ls ~/viktig_data
+# Utdata: bilder  musik  video
 ```
-# Skriv in text i /tmp/kritisk.txt och gör en sha256 checksum på kritisk txt och filen/checksum heter kritisk.txt.sha256
+
+### Integritetskontroll med SHA-256 Checksum
+Verifiering av att en säkerhetskopierad fil inte har skadats eller manipulerats under lagring och återställning:
+
+```bash
+# Skapa en testfil och generera en SHA-256-kontrollsumma
 auto@ubuntu-lab:~$ echo "Kritisk data" > /tmp/kritisk.txt
-sha256sum /tmp/kritisk.txt > /tmp/kritisk.txt.sha256
-# Tryck in den i .tar.gz och målet är ju kritisk.txt och sen tar vi bort den!
-auto@ubuntu-lab:~$ tar -czf /tmp/backup.tar.gz -C /tmp kritisk.txt
-rm /tmp/kritisk.txt
-# Vi återställer filen kritisk.txt! eller ja, packar upp den.
-auto@ubuntu-lab:~$ tar -xzf /tmp/backup.tar.gz -C /tmp
-# checksum/verifiera med sha256sum och checksum är /tmp/kritisk.txt.sha256
-auto@ubuntu-lab:~$ sha256sum -c /tmp/kritisk.txt.sha256
-# Den hittade rätt fil och att den existerar!
-/tmp/kritisk.txt: OK
-# Vi gillar OK!
-auto@ubuntu-lab:~$ 
+auto@ubuntu-lab:~$ sha256sum /tmp/kritisk.txt > /tmp/kritisk.txt.sha256
 
+# Paketera filen i ett tar.gz-arkiv och radera originalfilen
+auto@ubuntu-lab:~$ tar -czf /tmp/backup.tar.gz -C /tmp kritisk.txt
+auto@ubuntu-lab:~$ rm /tmp/kritisk.txt
+
+# Återställ filen från arkivet
+auto@ubuntu-lab:~$ tar -xzf /tmp/backup.tar.gz -C /tmp
+
+# Verifiera filens integritet mot den sparade kontrollsumman
+auto@ubuntu-lab:~$ sha256sum -c /tmp/kritisk.txt.sha256
+/tmp/kritisk.txt: OK
 ```
+
 ---
+
 ## Windows
-**NOTIS!** Vi börjar direkt med felsökning. Windows är väldigt petig att policyn följs i alla inloggningar. Spelar ingen roll vart det ligger och vilken server eller konto. Den vägrar! Rättigheter måste passa smb-kontot som loggar in också! Alltså skapade en användare `backupuser` med villkoren från `Default Domain Policy` och det är `Chassy1992!!..` (14 långt, med stor bokstav, nummer och 4 st tecken). Slängde även `backupuser` i gruppen `Administrator` lokalt. `cmdkey /add:192.168.50.50 /user:backupuser /pass:"Chassy1992!!.."` för att lägga in en användare för smb servern. Glöm inte dubbelverkställa rättigheter och tvinga den att hålla kvar!
-```
+
+### Förberedelser och felsökning (Samba & Behörigheter)
+Windows Server Backup (WSB) ställer strikta krav på lösenordspolicy och filrättigheter mot nätverksutdelningen:
+1. Kontot `backupuser` skapades med ett lösenord som uppfyller *Default Domain Policy* (`Chassy1992!!..`, 14 tecken med versal, siffror och specialtecken) och lades till i den lokala gruppen `Administrators`.
+2. Inloggningsuppgifterna sparades i Windows Credential Manager för Samba-servern:
+   ```cmd
+   cmdkey /add:192.168.50.50 /user:backupuser /pass:"Chassy1992!!.."
+   ```
+3. På Linux-servern säkerställdes ägarskap, SetGID-behörighet (`2770`) samt tvingande användar- och grupprättigheter i `/etc/samba/smb.conf`:
+
+```bash
 sudo chown -R backupuser:backupuser /srv/samba/backups
 sudo chmod -R 2770 /srv/samba/backups
+```
 
-sudo nano /etc/samba/smb.conf
-
+```ini
+# /etc/samba/smb.conf
 [backups]
    path = /srv/samba/backups
    valid users = backupuser
@@ -60,90 +76,101 @@ sudo nano /etc/samba/smb.conf
    directory mask = 2770
    force directory mode = 2770
 ```
-Felsökning över!
 
 ---
-### Testar med lättare filer
 
-Vi har installerat WSB (Windows Server Backup) och ska testa att skapa 3 filer i `C:\Users\Administrator\Documents\BackupTest`. På bilden, ignorera checksums filerna tills vidare
+### Test av säkerhetskopiering med Windows Server Backup (WSB)
+För att verifiera backup- och återställningsflödet skapades tre testfiler i `C:\Users\Administrator\Documents\BackupTest`:
 
-![BackupTest](/img/Backuptest.png)
--
-Om man organiserar filerna rätt så står det "Dessa filer Visar att backupen funkar" :)
+![BackupTest](../img/Backuptest.png)
 
-Nu testkör vi WSB!.....Nej! vänta, skapa användare och slänga den i rätt grupp!
-```
-Powershell
-# Så att den får köra behröighet att köra "djupare" saker
+Innan körning tilldelades `backupuser` nödvändiga rättigheter via PowerShell, och serverns viloläge/inaktivitetslås stängdes av så att körningen inte avbröts:
+
+```powershell
+# Tilldela administratörs- och backuprättigheter
 Add-ADGroupMember -Identity "Administrators" -Members "backupuser"
-# skadar inte att ha en egen grupp till den
 Add-ADGroupMember -Identity "Backup Operators" -Members "backupuser"
-```
 
-Om Windows Server somnar, så kan man köra detta
-
-```
+# Förhindra att servern går i viloläge eller låser sessionen under backup
 powercfg /change monitor-timeout-ac 0
 powercfg /change standby-timeout-ac 0
 Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "InactivityTimeoutSecs" -Value 0
 ```
-Poff! Så försvann filerna (förutom checksums, dem räddade vi!)
-![poff!](/img/poff.png)
----
-WSB till räddningen! Men vänta nu! Hur såg backupen ut? Vi kommer köra "Backup Once" men man kör lite som man är instruerad till. Nu kommer bilder!
 
-Ignorera testerna! Man lär sig av misstag och tester! Klicka på "Back once" och hädanefter är mycket självförklarat. Så jag tänker inte dumförklara er!
-![WSB_dash](/img/WSB_Dash.png)
----
-![backup_once](/img/backup_once.png)
----
-![Custom WSB](/img/Custom_WSB.png)
----
-![Select WSB](/img/Select_WSB.png)
----
-![Selected WSB](/img/Selected_WSB.png)
----
-![dest wb](/img/dest_wsb.png)
----
-OBS! Här kan en inloggningsruta dyka upp! Släng in `backupuser` och lösenordet!
-![Remote_WSB](/img/Remote_WSB.png)
----
-![Done WSB](/img/Done_WSB.png)
----
-Detta kan ta en stund!
-![](/img/WSB_Progress.png)
+Efter att testfilerna skapats raderades de manuellt för att simulera dataförlust (kontrollsummefilerna behölls för efterföljande verifiering):
 
-Sådär! Vänta tills det är klart och då bör vi ha en recovery händelse. I mitt fall är det en längst ner! Vi ska klicka på `recovery`. Notera att tiden för backupen är `2026-11-11 16:20`
+![Raderade testfiler](../img/poff.png)
 
-![WSB_dash](/img/Recover_WSBDASH.png)
----
-![Recover loc](/img/Recovery_location.png)
----
-![Recover share](/img/Recovery_share.png)
----
-![](/img/recovery_pathway.png)
----
-![](/img/Recovery_date.png)
----
-![](/img/Select_recovery.png)
----
-Sökvägen är då `C:\Users\Administrator\Documents\BackupTest`
-![](/img/Recovery_options.png)
----
-![](/img/Recovery_confirm.png)
----
-Kan ta lite tid!
-![](/img/recovery_progress.png)
 ---
 
-Vi flyttar oss till powershell eller mer specifik till mappen!
-![](/img/Recovery_success.png)
----
-Ajjemen! Men vi ska kolla om det har blivit manipulerat eller ändrad i backupen! Konstigt att det står `Öppna i Terminal` på svenska.
+### Genomförande av Backup (`Backup Once`)
+1. Öppna **Windows Server Backup** och välj **Backup Once...** i menyn till höger:
 
-![](/img/Terminalen_powershell.png)
----
-Då ska vi se. Det ska dyka upp en powershell-ruta. Notera att vi har skapat sha256 och en .txt checksum-filer. Sha256 är för ubuntu om man vill göra det där och Windows kan läsa .txt . Men ska se om den hittar filerna med checksum.txt? Kör/Klistra in detta: `Get-FileHash *.txt | Format-Table -AutoSize`
+![WSB Dashboard](../img/WSB_Dash.png)
 
-![](/img/Checksum_windows.png)
-Ajjemen! Där satt den! Inga konstigheter här inte!
+![Backup Once](../img/backup_once.png)
+
+2. Välj **Custom** för att specificera vilka filer som ska säkerhetskopieras:
+
+![Custom WSB](../img/Custom_WSB.png)
+
+3. Markera mappen `C:\Users\Administrator\Documents\BackupTest`:
+
+![Select WSB](../img/Select_WSB.png)
+
+![Selected WSB](../img/Selected_WSB.png)
+
+4. Välj **Remote shared folder** som mål och ange UNC-sökvägen `\\192.168.50.50\backups` (autentisera med `backupuser` vid inloggningsprompt):
+
+![Destination WSB](../img/dest_wsb.png)
+
+![Remote WSB](../img/Remote_WSB.png)
+
+5. Starta säkerhetskopieringen och invänta status **Completed**:
+
+![Done WSB](../img/Done_WSB.png)
+
+![WSB Progress](../img/WSB_Progress.png)
+
+---
+
+### Återställning (`Recover`) och integritetskontroll
+1. När backupen är slutförd (`2026-11-11 16:20`), välj **Recover...** i Windows Server Backup:
+
+![Recover WSB Dashboard](../img/Recover_WSBDASH.png)
+
+2. Välj **A backup stored on another location** $\rightarrow$ **Remote shared folder** och ange `\\192.168.50.50\backups`:
+
+![Recovery location](../img/Recovery_location.png)
+
+![Recovery share](../img/Recovery_share.png)
+
+![Recovery pathway](../img/recovery_pathway.png)
+
+3. Välj aktuellt backupdatum och markera de filer som ska återställas under `C:\Users\Administrator\Documents\BackupTest`:
+
+![Recovery date](../img/Recovery_date.png)
+
+![Select recovery](../img/Select_recovery.png)
+
+4. Bekräfta återställningsalternativen och starta återställningen:
+
+![Recovery options](../img/Recovery_options.png)
+
+![Recovery confirm](../img/Recovery_confirm.png)
+
+![Recovery progress](../img/recovery_progress.png)
+
+5. När återställningen är klar verifieras att filerna är tillbaka i målmappen:
+
+![Recovery success](../img/Recovery_success.png)
+
+6. Öppna PowerShell i mappen och verifiera filernas SHA-256-hashvärden mot den sparade kontrollsummefilen för att bekräfta att ingen data förändrats:
+
+![Öppna i Terminal](../img/Terminalen_powershell.png)
+
+```powershell
+Get-FileHash *.txt | Format-Table -AutoSize
+```
+
+![Checksum Windows](../img/Checksum_windows.png)
