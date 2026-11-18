@@ -7,6 +7,7 @@ Alla större ändringar, konfigurationer och uppdateringar i driftdokumentatione
 - Färdigställt dokumentationen kring AI-användning, datasekretess och reflektioner i `E. Tillämpning av AI-verktyg.md`.
 - Skapat och fyllt i `README.md` med serveröversikt, IP-plan (`192.168.50.0/24`) och länkar till dokument A–E.
 - Integrerat verifierande skärmdumpar från Windows Server 2025 (AD-struktur, GPO-mappning av `S:`, lösenordspolicyer och WSB-återställning) i dokument A, C och D.
+- Skapat och fixat skripts-mapp med skripts.
 
 ### Fixed
 - Korrigerat YAML-indentering i Netplan (`/etc/netplan/00-installer-config.yaml`) samt UFW- och `tar`-kommandon i dokument A och D.
