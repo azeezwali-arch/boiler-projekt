@@ -23,6 +23,8 @@
   Backup- och återställningsrutiner med `tar`, SHA-256-kontrollsummor samt Windows Server Backup (WSB) mot Samba.
 - **[E. Tillämpning av AI-verktyg](./docs/E.%20Tillämpning%20av%20AI-verktyg.md)**  
   Felsökningslogg, verifieringsmetodik, datasekretess och identifierade avvikelser vid användning av generativ AI.
+- **[F. Felsökning & Avvikelser](./docs/F.%20Felsökning%20&%20Avvikelser.md)**
+  Detaljerade felsökningar och verifieringar. Tagen och konsoliderat från Dokumentation A - E.
 
 ---
 
