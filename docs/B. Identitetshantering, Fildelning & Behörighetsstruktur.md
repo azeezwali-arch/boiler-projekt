@@ -141,6 +141,13 @@ sudo chmod -R 3770 /srv/samba/logistik
 # Mappen share ska alla ha tillgång (3777)
 sudo chmod -R 3777 /srv/samba/share
 ```
+
+```
+# SetGID och användare & grupp backupuser på /srv/samba/backups
+sudo chown -R backupuser:backupuser /srv/samba/backups
+sudo chmod -R 2770 /srv/samba/backups
+```
+
 **Användare**
 | Användare | Avdelning | Grupp | Inloggningsskal |
 | :--- | :--- | :--- | :--- |

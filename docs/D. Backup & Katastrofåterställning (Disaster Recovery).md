@@ -1,5 +1,7 @@
 # Windows
 
+Windows Server Backup (WSB) används för backup av systemfiler och sparas i \\192.168.50.50\backups  
+
 # Linux
 
 ## Backup
