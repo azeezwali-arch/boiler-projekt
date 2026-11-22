@@ -42,6 +42,7 @@ Varje Global security group är medlem i sin respektive Domain local security gr
 | David Göransson | `david.goransson` | IT | `it` |
 | Adam Svensson | `adam.svensson` | Ledning | `ledning` |
 | Harry Jobbig | `harry.jobbig` | Logistik | `logistik` |
+| backupuser | `backupuser` (*Lokalt konto*) | Backup/Admin | `Administrators` & `Backup Operators` |
 
 ### Group Policy Objects (GPO)
 * `GPO_Share_Drive` - applicerad på OU:n `Jonkoping` för fildelning via drive mapping.
@@ -157,10 +158,11 @@ sudo chmod -R 3777 /srv/samba/share
 **Användare**
 | Användare | Avdelning | Grupp | Inloggningsskal |
 | :--- | :--- | :--- | :--- |
-| `eko_anna` | Ekonomi | `ekonomi` | `/usr/sbin/nologin` |
-| `it_david` | IT | `it` | `/usr/sbin/nologin` |
-| `ledning_adam` | Ledning | `ledning` | `/usr/sbin/nologin` |
-| `log_harry` | Logistik | `logistik` | `/usr/sbin/nologin` |
+| `anna` | Ekonomi | `ekonomi` | `/usr/sbin/nologin` |
+| `david` | IT | `it` | `/usr/sbin/nologin` |
+| `adam` | Ledning | `ledning` | `/usr/sbin/nologin` |
+| `harry` | Logistik | `logistik` | `/usr/sbin/nologin` |
+| `backupuser` | Backup/Admin | `backupuser` | `/usr/sbin/nologin` |
 
 **Huvudkonfiguration:** `/etc/samba/smb.conf`
 ```
@@ -232,4 +234,24 @@ directory mask = 3770
 writable = yes
 browsable = yes
 guest ok = no
+
+[backups]
+path = /srv/samba/backups
+valid users = backupuser
+read only = no
+browsable = yes
+force user = backupuser
+force group = backupuser
+create mask = 0660
+force create mode = 0660
+directory mask = 2770
+force directory mode = 2770
+writable = yes
+guest ok = no
+# För att backup ska kunna ske via VHDX som är default
+strict allocate = yes
+oplocks = no
+level2 oplocks = no
+kernel oplocks = no
+posix locking = no
 ```
