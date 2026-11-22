@@ -10,6 +10,3 @@ Partition skapad `/dev/sdb` och formaterad som `/dev/sdb1` & monterad på skapad
 Automatisk montering vid uppstart UUID i `/etc/fstab`.
 Checksum genereras före backup (SHA256) för att kunna verifiera att återställningen var 100% exakt.
  Backup tas med `tar`
-
-# Backup & återställning rutin
-RTO & RPO? 2026-11-5+6 mer info samt 2026-11-10 verifiering & återställning
