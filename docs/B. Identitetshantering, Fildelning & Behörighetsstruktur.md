@@ -55,20 +55,6 @@ Under "Drive Maps" är alla sökvägar för respektive avdelning tillagd:
 ```
 * Varje grupp har en egen mapp på en separat disk under E:\Shares\ som autentiserade användare kan se i utforskaren, Inheritence är disabled & endast korrekt avdelning är tillagd samt "SYSTEM" & "Administrators" under "security" för avdelningens mapp.
 
-### Password Policy
-**GPO:n *Password Policy*, länkad till chaslab.local med Link Order 1 så att den vinner över Default Domain Policy där följande är konfigurerat:**
-| Inställning | Värde |
-|---|---|
-| Minimum password length | 14 |
-| Maximum password age | 42 dagar |
-| Minimum password age | 30 dag |
-| Account lockout threshold | 5 försök |
-| Complexity requirements | Enabled |
-| Account lockout duration | 10 minuter |
-| Allow Administrator account lockout | Enabled |
-| Reset account lockout counter after | 10 minuter |
-
-
 ## Linux
 
 ### Nginx
