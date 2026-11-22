@@ -9,7 +9,7 @@ En separat disk som ska användas för att spara backupfiler är skapad med namn
 Partition skapad `/dev/sdb` och formaterad som `/dev/sdb1` & monterad på skapad katalog `/mnt/backup`.
 Automatisk montering vid uppstart UUID i `/etc/fstab`.
 
-## Tar & Checksums
+## Tar & Checksum
 ```
 # 1. Skapa kontrollsummor för alla filer i katalogen
 sha256sum /home/hjalmar/viktig_data/* | sudo tee /mnt/backup/checksums.sha256
