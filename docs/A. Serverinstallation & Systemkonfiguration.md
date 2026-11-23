@@ -92,7 +92,7 @@ sudo ufw allow 'Samba'
 
 #### `/etc/samba/smb.conf`
 ```
-ini
+ini/conf
 
 [Ekonomi]
    comment = Skämt & Sido - Ekonomi
@@ -100,6 +100,10 @@ ini
    valid users = @ekonomi
    read only = no
    browsable = yes
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
 
 [IT]
    comment = Skämt & Sido - IT-avdelningen
@@ -107,6 +111,10 @@ ini
    valid users = @it
    read only = no
    browsable = yes
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
 
 [Ledning]
    comment = Skämt & Sido - Ledning
@@ -114,13 +122,34 @@ ini
    valid users = @ledning
    read only = no
    browsable = yes
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
 
 [Logistik]
-   comment = Skämt & Sido - Logistik & Lager
+comment = Skämt & Sido - Logistik & Lager
    path = /srv/samba/logistik
    valid users = @logistik
    read only = no
    browsable = yes
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
+
+
+[backups]
+   path = /srv/samba/backups
+   valid users = backupuser
+   read only = no
+   browsable = yes
+   force user = backupuser
+   force group = backupuser
+   create mask = 0660
+   force create mode = 0660
+   directory mask = 2770
+   force directory mode = 2770
 ```
 
 - **Felsökning (Windows-klienter):** Windows 11 har strikta säkerhetskrav för SMB-anslutningar (kräver signering och blockerar osäkra gästinloggningar). Om man i testsyfte behöver tillåta gäståtkomst körs följande i **PowerShell (Admin)**:
