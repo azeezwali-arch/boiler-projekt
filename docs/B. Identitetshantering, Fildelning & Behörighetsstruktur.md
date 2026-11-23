@@ -9,7 +9,7 @@
 | `log_harry` | Logistik | `log_harry` | `logistik` | `/usr/sbin/nologin` | `\\192.168.50.50\Logistik` – Läs/Skriv/Exekvering & Traversing (SetGID `2770` / `rwxrws---`) |
 | `backupuser` | Backup/Admin | `backupuser` | - | `/usr/sbin/nologin` | `\\192.168.50.50\backups` – Läs/Skriv/Exekvering & Traversing (SetGID `2770` / `rwxrws---`) |
 
-- Behörigheten `2770` (SetGID) används så att respektive avdelningsgrupp kan samarbeta och redigera gemensamma filer i mappen. För delade mappar där användare inte ska kunna radera varandras filer kan `3770` (SetGID + Sticky Bit) användas, medan privata hemkataloger normalt sätts till `700`.
+- Behörigheten `2770` (SetGID) används så att respektive avdelningsgrupp kan samarbeta och redigera gemensamma filer i mappen. För delade mappar där användare inte ska kunna radera varandras filer kan `3770` (SetGID + Sticky Bit) användas, medans privata hemkataloger normalt sätts till `700` om så önskas.
 
 ---
 
