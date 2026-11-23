@@ -241,10 +241,3 @@ directory mask = 2770
 force directory mode = 2770
 writable = yes
 guest ok = no
-# För att backup ska kunna ske via VHDX som är default
-strict allocate = yes
-oplocks = no
-level2 oplocks = no
-kernel oplocks = no
-posix locking = no
-```
