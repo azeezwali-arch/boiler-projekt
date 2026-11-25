@@ -34,14 +34,73 @@
 PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
+MaxAuthTries 3
+AllowTcpForwarding no
+ClientAliveCountMax 2
+LogLevel VERBOSE
+MaxSessions 2
 ```
 
 * Filen heter `01-` eftersom sshd använder det första värdet den läser, så den måste läsas före eventuella standardfiler.
 * Verifierat med `sudo sshd -T`, att inloggning med lösenord nekas (`Permission denied (publickey)`), och att inloggning med nyckel fungerar.
 
-### Ej gjort
+### Spärrade filsystemmoduler (CIS 1.1.1)
 
-* Övriga CIS-kontroller för Linux.
+* `/etc/modprobe.d/disable-filesystems.conf` spärrar `cramfs`, `freevxfs`, `hfs`, `hfsplus` och `jffs2` med `blacklist` och `install … /bin/false`.
+* `squashfs` spärrades inte, eftersom Ubuntu använder det för snap-paket. CIS följs inte blint utan anpassas efter systemet.
+* Verifierat med `sudo modprobe -n -v cramfs` → `install /bin/false`.
+
+### Spärrade nätverksprotokoll
+
+* `/etc/modprobe.d/disable-protocols.conf` spärrar `dccp`, `sctp`, `rds` och `tipc`, som inte används (Lynis NETW-3200).
+
+### Lösenordspolicy (login.defs)
+
+| Inställning | Värde |
+|---|---|
+| PASS_MAX_DAYS | 90 |
+| PASS_MIN_DAYS | 7 |
+| PASS_WARN_AGE | 14 |
+
+* `login.defs` gäller bara nya konton, så policyn applicerades även på befintligt konto med `chage --maxdays 90 --mindays 7 --warndays 14 azeez`. Verifierat med `chage -l azeez`.
+
+### Sudo-behörigheter
+
+* `getent group sudo` → `sudo:x:27:azeez`. Bara administratören har sudo, inga testanvändare eller tjänstekonton.
+
+### Onödiga tjänster och portar
+
+* Inventering med `sudo ss -tulpn`. Tjänster som lyssnade på nätet utan att behövas stängdes av med `systemctl disable --now`:
+
+| Tjänst | Port | Varför avstängd |
+|---|---|---|
+| avahi-daemon | 5353/udp | mDNS behövs inte på en server |
+| nmbd | 137–138/udp | NetBIOS behövs inte, klienter ansluter med IP |
+| cups | 631/tcp | Ingen utskrift på servern |
+| smbd port 139 | 139/tcp | Gammal SMB, stängd med `smb ports = 445` |
+
+* NetBIOS och mDNS kan utnyttjas för att lura till sig lösenords-hashar (t.ex. med verktyget Responder).
+* Efter åtgärd lyssnar servern bara på **22, 80 och 445**, samma portar som är öppna i ufw. Övriga tjänster stängdes även om brandväggen redan blockerade dem (defense in depth).
+
+### Skydd mot lösenordsgissning
+
+* `fail2ban` installerat och aktivt. Spärrar IP-adresser efter upprepade misslyckade inloggningar.
+
+### Säkerhetsgranskning med Lynis
+
+| | Hardening index |
+|---|---|
+| Före åtgärder | 63 |
+| Efter åtgärder | **72** |
+
+**De tre högst prioriterade riskerna:**
+
+1. **Sårbara paket (PKGS-7392, warning).** Kända säkerhetshål med publika beskrivningar är den vanligaste vägen in. Åtgärdat med `apt full-upgrade`.
+2. **Okrypterad trafik (HTTP-6710).** Nginx kör bara HTTP och Samba-trafiken är inte krypterad. Den som avlyssnar nätet kan läsa intranätet och backupdata. Rekommendation: HTTPS för Nginx och `smb encrypt = required`.
+3. **Lösenordsgissning (DEB-0880).** SSH använder nycklar, men Samba använder lösenord. Åtgärdat med fail2ban.
+
+* GRUB-lösenord (BOOT-5122) prioriterades lägre, eftersom det kräver fysisk åtkomst till servern.
+* Ingen malware-scanner är installerad. Det är en rekommendation för framtiden.
 
 ## Windows Server
 
@@ -79,5 +138,3 @@ KbdInteractiveAuthentication no
 ### Blockering av USB-lagring
 
 * GPO `Disable USB Devices`: *All Removable Storage classes: Deny all access*.
-
-### Övrigt
