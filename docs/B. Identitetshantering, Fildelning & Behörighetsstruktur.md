@@ -1,7 +1,4 @@
 # Innehåll: Identitetshantering, Fildelning & Behörighet
-**Projekt:** Skämt & Sido Transport AB  
-**Målmiljö:** Windows Server AD DS (`SRV-01-DC`) & Linux Samba (`Ubuntu-Server`)  
-**Senast uppdaterad:** 2026-11-08  
 
 ## Active Directory-struktur (Windows Server / Central Identitet)
 
