@@ -1,15 +1,56 @@
+# Lagringsöversikt (Ubuntu-Server)
+
+Båda backupdiskarna är anslutna som virtuella diskar i VirtualBox till `Ubuntu-Server` och monteras automatiskt vid uppstart via diskarnas UUID i `/etc/fstab` (verifierat med `sudo mount -a`).
+
+| Syfte | VirtualBox-fil | Storlek | Enhet & Partition | Filsystem | Monteringspunkt i Ubuntu | Nätverksutdelning (Samba) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Windows-backup** | `winbackup.vdi` | 25GB | `/dev/sdc1` | `ext4` | `/srv/samba/backups` | `\\192.168.50.50\backups` |
+| **Linux-backup** | `ubuntu-backup.vdi` | 10GB | `/dev/sdb1` | `ext4` | `/mnt/backup` | *Ingen (lokal montering)* |
+
+---
+
 # Windows
 
-Windows Server Backup (WSB) används för backup av systemfiler och sparas på \\192.168.50.50\backups som skapad på disken `winbackup` i `Ubuntu-Server`. Ett WSB schema sparar dessa systemfiler varje dag 00:00.
+Windows Server Backup (WSB) används för automatisk daglig backup av utvalda filer till en nätverksutdelning (Samba) på `Ubuntu-Server`.  
+
+Kontot backupuser skapades med ett lösenord som uppfyller *Default Domain Policy* samt lades till i gruppen `Administrators`.  
+Inloggningsuppgifterna sparas för `backupuser` i Windows Credential Manager så att monteringen överlever omstarter:  
+`cmdkey /add:192.168.50.50 /user:backupuser /pass:"Skriv lösenord"`
+
+* **Källa:** `C:\Users\Administrators\Documents\TestBackup\`
+* **Mål:** `\\192.168.50.50\backups` (monterad på `/srv/samba/backups` via `/dev/sdc1`)
+* **Schema:** Dagligen kl. **00:00**
+
+## Backup, verifiering & återställning (WSB)
+
+### 1. Skapa schemalagd backup
+1. Öppna **Server Manager** > **Tools** > **Windows Server Backup** > **Local Backup**.
+2. Välj **Backup Schedule** i högerpanelen och klicka **Next**.
+3. Välj **Custom** > lägg till mappen `C:\Users\Administrators\Documents\TestBackup\`.
+4. Ange tidpunkt till **Once a day** kl. **00:00**.
+5. Välj **Back up to a shared network folder** och ange sökvägen `\\192.168.50.50\backups` samt autentisera med Samba-användaren.
+6. Slutför med **Finish**.
+
+### 2. Verifiera backupen
+1. **I Windows:** Kontrollera under **Status / Messages** i Windows Server Backup att jobbet markerats som **Successful**.
+2. **På Ubuntu-Server:** Verifiera att mappen `WindowsImageBackup` skapats på backupdisken:  
+`ls -la /srv/samba/backups/WindowsImageBackup`
+
+### 3. Simulera dataförlust & återställ filer
+1. **Simulera förlust:** Radera innehållet i `C:\Users\Administrators\Documents\TestBackup\`.
+2. **Starta återställning:** Öppna **Windows Server Backup** > klicka på **Recover...** i högerpanelen.
+3. **Välj plats:** Markera **A backup stored on another location** > **Remote shared folder** > ange `\\192.168.50.50\backups`.
+4. **Välj datum & typ:** Välj önskat backupdatum i kalendern och markera **Files and folders**.
+5. **Välj filer & destination:** Bläddra fram till `TestBackup`, välj **Original location** och klicka **Recover**.
+6. **Verifiera återställning:** Kontrollera i Utforskaren eller PowerShell att filerna är tillbaka och intakta: `Get-ChildItem C:\Users\Administrators\Documents\TestBackup\`
+---
 
 # Linux
 
-En separat virtuell disk `ubuntu-backup.vdi` används för att spara backupfiler  
-Partition skapad med fdisk `/dev/sdb` och formaterad med mkfs.ext4 som `/dev/sdb1` & monterad på `/mnt/backup`.  
-Automatisk montering vid uppstart med diskens UUID som hittas med `blkid` inlagt i `/etc/fstab`.  
-Verifieras med `sudo mount -a` att inga felmeddelanden visas.
+För lokal backup av filer på `Ubuntu-Server` används disken `ubuntu-backup.vdi` (`/dev/sdb1`), monterad på `/mnt/backup`.
 
-## Tar & Checksum
+## Tar & Checksum (Backup, verifiering & återställning)
+
 ```
 # 1. Generera checksum för filerna inuti mappen
 sha256sum /home/hjalmar/viktig_data/* > /mnt/backup/viktig_data.sha256
