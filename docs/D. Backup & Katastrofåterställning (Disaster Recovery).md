@@ -11,13 +11,9 @@ Båda backupdiskarna är anslutna som virtuella diskar i VirtualBox till `Ubuntu
 
 # Windows
 
-Windows Server Backup (WSB) används för automatisk daglig backup av utvalda filer till en nätverksutdelning (Samba) på `Ubuntu-Server`.  
+Windows Server Backup (WSB) används för automatisk daglig backup av systemtillstånd (**System state**) och utvalda filer till en nätverksutdelning (Samba) på `Ubuntu-Server`. Båda delarna paketeras i samma `.vhdx`-avbild under `WindowsImageBackup`.
 
-Kontot backupuser skapades med ett lösenord som uppfyller *Default Domain Policy* samt lades till i gruppen `Administrators`.  
-Inloggningsuppgifterna sparas för `backupuser` i Windows Credential Manager så att monteringen överlever omstarter:  
-`cmdkey /add:192.168.50.50 /user:backupuser /pass:"Skriv lösenord"`
-
-* **Källa:** `C:\Users\Administrators\Documents\TestBackup\`
+* **Källa:** **System state** samt mappen `C:\Users\Administrators\Documents\TestBackup\`
 * **Mål:** `\\192.168.50.50\backups` (monterad på `/srv/samba/backups` via `/dev/sdc1`)
 * **Schema:** Dagligen kl. **00:00**
 
@@ -26,24 +22,28 @@ Inloggningsuppgifterna sparas för `backupuser` i Windows Credential Manager så
 ### 1. Skapa schemalagd backup
 1. Öppna **Server Manager** > **Tools** > **Windows Server Backup** > **Local Backup**.
 2. Välj **Backup Schedule** i högerpanelen och klicka **Next**.
-3. Välj **Custom** > lägg till mappen `C:\Users\Administrators\Documents\TestBackup\`.
+3. Välj **Custom** > klicka på **Add Items**, kryssa i **System state** samt mappen `C:\Users\Administrators\Documents\TestBackup\` och klicka **OK** > **Next**.
 4. Ange tidpunkt till **Once a day** kl. **00:00**.
 5. Välj **Back up to a shared network folder** och ange sökvägen `\\192.168.50.50\backups` samt autentisera med Samba-användaren.
 6. Slutför med **Finish**.
 
-### 2. Verifiera backupen
-1. **I Windows:** Kontrollera under **Status / Messages** i Windows Server Backup att jobbet markerats som **Successful**.
-2. **På Ubuntu-Server:** Verifiera att mappen `WindowsImageBackup` skapats på backupdisken:  
-`ls -la /srv/samba/backups/WindowsImageBackup`
+### 2. Verifiera backupen (inbyggd VHDX-integritetskontroll)
+WSB utför en automatisk block- och metadatakontroll av hela `.vhdx`-avbilden (som omfattar både *System state* och `TestBackup`), vilket gör separat checksumma överflödig i daglig drift.
+
+1. **I Windows:** Kontrollera under **Status / Messages** i Windows Server Backup att jobbet markerats som **Successful** samt att både *System state* och filerna listas under *Items*.
+2. **Verifiera katalog & integritet via PowerShell:** Kontrollera att backupversionen är läsbar och utan fel:  
+`wbadmin get versions -backupTarget:\192.168.50.50\backups`  
 
 ### 3. Simulera dataförlust & återställ filer
 1. **Simulera förlust:** Radera innehållet i `C:\Users\Administrators\Documents\TestBackup\`.
 2. **Starta återställning:** Öppna **Windows Server Backup** > klicka på **Recover...** i högerpanelen.
 3. **Välj plats:** Markera **A backup stored on another location** > **Remote shared folder** > ange `\\192.168.50.50\backups`.
-4. **Välj datum & typ:** Välj önskat backupdatum i kalendern och markera **Files and folders**.
-5. **Välj filer & destination:** Bläddra fram till `TestBackup`, välj **Original location** och klicka **Recover**.
-6. **Verifiera återställning:** Kontrollera i Utforskaren eller PowerShell att filerna är tillbaka och intakta: `Get-ChildItem C:\Users\Administrators\Documents\TestBackup\`
----
+4. **Välj datum & typ:** Välj önskat backupdatum i kalendern och markera **Files and folders** *(välj **System state** här vid systemåterställning)*.
+5. **Välj filer & destination:** Bläddra fram till `TestBackup`, välj **Original location** och klicka **Recover** (WSB verifierar automatiskt `.vhdx`-integriteten under återställningen).
+6. **Verifiera återställning:** Kontrollera i PowerShell att filerna är tillbaka och intakta:  
+`Get-ChildItem C:\Users\Administrators\Documents\TestBackup\`
+
+*(För filkontroll med SHA256 vid test: kör `Get-FileHash C:\Users\Administrators\Documents\TestBackup\* -Algorithm SHA256` före radering och jämför hash-värdena efter återställning.)*
 
 # Linux
 
