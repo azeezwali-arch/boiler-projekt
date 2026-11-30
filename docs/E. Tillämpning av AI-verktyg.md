@@ -113,6 +113,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
 2. **Verktyg & Modell**
    Google Gemini (Hydrogen).
 3. **Prompt / Metod**
+    (återskapad prompt)
    > "Skriv ett Bash-skript för Ubuntu som skapar användaren sftpuser, sätter hemkatalogen till /var/sftp/sftpuser och konfigurerar SSH så att användaren blir instängd (chroot) och inte får någon shell-åtkomst."
 
    Metod: ställa en medvetet generell prompt ("planerad fälla") för att testa om AI missar säkerhetskrav i OpenSSH.
@@ -134,6 +135,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
 2. **Verktyg & Modell**
    Google Gemini (Hydrogen/Argon).
 3. **Prompt / Metod**
+     (återskapad prompt)
    > "Jag försöker konfigurera Windows Server Backup mot min Samba-share på Ubuntu, men får felmeddelandet 'The specified backup storage location is invalid' när jag anger enheten B:\backups. Vad beror felet på och hur löser jag det?"
 
    Metod: skicka exakt felmeddelande och den sökväg som användes i verktyget.
