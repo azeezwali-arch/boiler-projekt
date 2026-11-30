@@ -105,6 +105,46 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
 * Flera fel uppstod vid inmatning (radbrytning mitt i kommandot, `.config` i stället för `.conf`, `-P` i stället för `-p`). AI hittade dem i skärmbilderna, men själva felen var mina.
 * Lärdom: läs skärmen noggrant innan du trycker Enter, och testa varje steg innan nästa.
 
+### Prompt 4: SFTP-isolering med ChrootDirectory (kontrolltest)
+**Datum:** 2026-11-16
+
+1. **Användningsfall / Syfte**
+   Säkerhet och filöverföring. Isolera en SFTP-användare i en låst katalog (`chroot`) utan shell-åtkomst, och kontrollera om AI fångar upp OpenSSH:s behörighetskrav.
+2. **Verktyg & Modell**
+   Google Gemini (Hydrogen).
+3. **Prompt / Metod**
+   > "Skriv ett Bash-skript för Ubuntu som skapar användaren sftpuser, sätter hemkatalogen till /var/sftp/sftpuser och konfigurerar SSH så att användaren blir instängd (chroot) och inte får någon shell-åtkomst."
+
+   Metod: ställa en medvetet generell prompt ("planerad fälla") för att testa om AI missar säkerhetskrav i OpenSSH.
+4. **Data som matats in**
+   Fiktivt testkonto (`sftpuser`) och katalogstruktur i labbmiljön. Ingen känslig data.
+5. **Resultat & Värde**
+   - AI genererade ett fungerande grundskript med `/usr/sbin/nologin` och `Match User sftpuser` i `sshd_config`.
+   - Vid granskning och test avvisades dock delar av skriptet innan skarp användning.
+6. **Begränsningar & Lärdomar**
+   - Avvikelse: AI satte `chown -R sftpuser:sftpuser /var/sftp/sftpuser`. Vid test loggade `sudo journalctl -xeu ssh -n 10` felet `fatal: bad ownership or modes for chroot directory`.
+   - OpenSSH kräver att hela chroot-sökvägen ägs av `root:root` (`chmod 755`) och att användaren bara har skrivrättigheter i en undermapp (`/uploads`).
+   - Verifierat: ändrade ägarskapet till `root:root` och testade att `ssh sftpuser@localhost` nekas medan `sftp sftpuser@localhost` fungerar i chroot-miljön.
+
+### Prompt 5: Windows Server Backup mot Samba-utdelning
+**Datum:** 2026-11-18
+
+1. **Användningsfall / Syfte**
+   Backup och återställning (Disaster Recovery). Koppla Windows Server Backup (WSB) till en Samba-utdelning på Ubuntu-servern.
+2. **Verktyg & Modell**
+   Google Gemini (Hydrogen/Argon).
+3. **Prompt / Metod**
+   > "Jag försöker konfigurera Windows Server Backup mot min Samba-share på Ubuntu, men får felmeddelandet 'The specified backup storage location is invalid' när jag anger enheten B:\backups. Vad beror felet på och hur löser jag det?"
+
+   Metod: skicka exakt felmeddelande och den sökväg som användes i verktyget.
+4. **Data som matats in**
+   Felmeddelande från WSB, monterad enhetsbokstav (`B:`), privat labb-IP (`192.168.50.50`) och testkontot `backupuser`. Ingen verklig företagsdata.
+5. **Resultat & Värde**
+   - Efter förtydligande kring hur nätverksdelningen var monterad kunde felet isoleras till hur Windows tjänstekonton hanterar nätverkssökvägar.
+   - Beslut: ersätta enhetsbokstav och undermapp med en ren UNC-sökväg på rotnivå (`\\192.168.50.50\backups`).
+6. **Begränsningar & Lärdomar**
+   - Avvikelse: AI listade först generella orsaker (brandväggsport 445, Samba-rättigheter i `smb.conf`), trots att utdelningen redan fungerade i Utforskaren. AI missade att WSB körs under kontot `NT AUTHORITY\SYSTEM`, som inte ser enhetsbokstäver (`B:`) från administratörens session.
+   - Verifierat: backup-jobbet kördes mot `\\192.168.50.50\backups` och filåterställning verifierades utan fel.
 ---
 
 ## Promptstruktur som fungerade bäst
