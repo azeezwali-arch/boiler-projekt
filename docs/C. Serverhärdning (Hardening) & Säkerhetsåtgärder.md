@@ -88,13 +88,13 @@ MaxSessions 2
 
 ### Skydd mot lösenordsgissning
 
-![Lynis före: 63](../img/C12_lynis-63-fore.png)
-
-![Lynis efter: 72](../img/C15_lynis-72-efter.png)
-
 * `fail2ban` installerat och aktivt. Spärrar IP-adresser efter upprepade misslyckade inloggningar.
 
 ### Säkerhetsgranskning med Lynis
+
+![Lynis före: 63](../img/C12_lynis-63-fore.png)
+
+![Lynis efter: 72](../img/C15_lynis-72-efter.png)
 
 | | Hardening index |
 |---|---|
