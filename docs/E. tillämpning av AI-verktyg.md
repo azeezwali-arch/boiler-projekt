@@ -6,7 +6,7 @@ Dokumentation av hur generativ AI har använts vid konfiguration och felsökning
 
 | Del | Beskrivning |
 |---|---|
-| Verktyg | Claude (Anthropic) i Claude-appen. Modell enligt sessionen: Claude Opus 5.5 |
+| Verktyg | Claude (Anthropic) i Claude-appen. Modell enligt sessionen: Claude Opus 5.5, Google Gemini |
 | Användning | Planering, förklaring av begrepp, kommandon, felsökning via skärmbilder, granskning mot CIS, dokumentation |
 | Arbetssätt | AI fick agera lärare: förklara *varför*, visa både grafiskt sätt och kommandorad, och ställa kontrollfrågor |
 | Verifiering | Varje förslag kördes i labbmiljön och kontrollerades med ett eget test (se varje prompt) |
