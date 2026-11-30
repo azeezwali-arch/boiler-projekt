@@ -101,7 +101,7 @@ Test genomfört 2026-11-22:
 | Filen finns | ✅ `faktura-test.txt`, 130 byte |
 | Tidsstämpel | ✅ 2:12 PM, originalets tid och inte återställningens, alltså backupkopian |
 | SHA256 efter återställning | `B6E1E05C15338C9BD8B8488461B73C16FB77322EED594C3A2E8927FA4771B206` |
-| SHA256 före radering | `<fyll i>` |
+| SHA256 före radering | `B6E1E05C15338C9BD8B8488461B73C16FB77322EED594C3A2E8927FA4771B206`|
 | Behörigheter | ✅ `DL_Ekonomi_Modify:(M)`, Administrators och SYSTEM, samma som innan |
 
 * Första testfilen (`test-erik.txt.txt`) var tom. En tom fil har alltid samma hash, så den kunde inte bevisa att rätt fil återställdes. Därför gjordes testet om med en fil med innehåll.
