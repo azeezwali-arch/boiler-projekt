@@ -2,7 +2,7 @@
 
 ## Prompt 6: Nginx Server Block & Felsökning av behörigheter (403 Forbidden)
 
-**Datum:** 2026-11-15
+**Datum:** 2026-11-30
 
 1. **Användningsfall / Syfte** Infrastruktur & webbserver (Nginx). Skapa ett nytt server block för att peka om webbroten till `/srv/boiler-server/html` och åtgärda åtkomstfel (`403 Forbidden`) vid sidvisning.
 
