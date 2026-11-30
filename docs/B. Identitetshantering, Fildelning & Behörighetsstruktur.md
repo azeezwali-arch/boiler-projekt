@@ -3,7 +3,7 @@
 ## Active Directory-struktur (Windows Server / Central Identitet)
 
 ### Domain controller
-Windows Server VM är utsedd till domain controller.
+Windows Server VM `srv_dc01` är utsedd till domain controller.
 
 ### Organizational Units (OU)
 För att spegla företagets organisation har följande OU-struktur skapats i Active Directory (`chaslab.local`):
