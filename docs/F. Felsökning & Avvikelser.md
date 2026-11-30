@@ -65,8 +65,7 @@
 - **Symtom:** Vid statuskontroll visade `systemctl status ssh` att `ssh.service` var `inactive (dead)` med raden `TriggeredBy: ssh.socket`.
 - **Orsak:** Ubuntu 26.04.1 använder *systemd socket activation* där `ssh.socket` lyssnar på port 22 och startar `ssh.service` först vid en aktiv anslutning.
 - **Åtgärd:** Validerade konfigurationen och aktiverade socket-tjänsten:
-  ```
-  bash
+  ```bash
   sudo sshd -t
   sudo systemctl enable --now ssh.socket
   ```
@@ -88,8 +87,7 @@
      sudo chmod 700 /var/sftp/sftpuser/uploads
      ```
   2. Validera SSH-syntaxen och starta om tjänsten:
-     ```
-     bash
+     ```bash
      sudo sshd -t && sudo systemctl restart ssh
      ```
 - **Verifiering:** `ssh sftpuser@localhost` nekades skalåtkomst medan `sftp sftpuser@localhost` fungerade och låste användaren till sin chroot-miljö med skrivbar `uploads`-mapp.
@@ -124,8 +122,7 @@
 - **Åtgärd:**
   1. Byt destination i WSB till en ren UNC-sökväg utan enhetsbokstav: `\\192.168.50.50\backups`.
   2. Skapa `backupuser` med 14-teckens komplext lösenord (`Chassy1992!!..`), lägg till i `Administrators` och `Backup Operators` samt spara inloggningen i Windows:
-     ```
-     cmd
+     ```cmd
      cmdkey /add:192.168.50.50 /user:backupuser /pass:"Chassy1992!!.."
      ```
   3. Tvinga rätt ägarskap och SetGID (`2770`) i `/etc/samba/smb.conf` under `[backups]` med `force user = backupuser`, `force group = backupuser` och `force directory mode = 2770`.
@@ -140,8 +137,7 @@
   1. **Utöka systemdisken i VMware:** Öka den virtuella hårddisken (*Hard Disk* $\rightarrow$ *Expand*) till **120 GB** i VMware-inställningarna för `autolab`.
   2. **Kontrollera LVM-poolen i Ubuntu:** Kör `sudo vgs` för att se ledigt utrymme i kolumnen `VFree` (visar `0` innan partitionen uppdaterats).
   3. **Expandera partitionen och LVM-volymen:** Identifiera rotpartitionen med `lsblk` (`/dev/sda3`) och utöka partitionen, den fysiska volymen och filsystemet i realtid:
-     ```
-     bash
+     ```bash
      # Utöka partitionstabellen till slutet av den utökade VMware-disken
      sudo growpart /dev/sda 3
 
@@ -159,8 +155,7 @@
 - **Symtom:** Vid byte mellan olika Samba-användarkonton under testning nekade Windows Utforskaren ny inloggning eller gav åtkomstfel.
 - **Orsak:** Windows cachar aktiva SMB-anslutningar och Kerberos-biljetter i bakgrunden samt blockerar osäkra gästinloggningar.
 - **Åtgärd:** Rensa aktiva nätverkskopplingar och biljetter i **PowerShell (Admin)** före ny anslutning:
-  ```
-  powershell
+  ```powershell
   net use * /delete /y
   klist purge
   ```

@@ -5,8 +5,7 @@
 ### Backup och återställning med `tar`
 Test av arkivering, komprimering och återställning av en datakatalog med `tar`:
 
-```
-bash
+```bash
 # Paketera och komprimera katalogen med dagens datum i filnamnet
 sudo tar -cvzf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz ~/viktig_data
 
@@ -28,8 +27,7 @@ ls ~/viktig_data
 ### Integritetskontroll med SHA-256 Checksum
 Verifiering av att en säkerhetskopierad fil inte har skadats eller manipulerats under lagring och återställning:
 
-```
-bash
+```bash
 # Skapa en testfil och generera en SHA-256-kontrollsumma
 auto@ubuntu-lab:~$ echo "Kritisk data" > /tmp/kritisk.txt
 auto@ubuntu-lab:~$ sha256sum /tmp/kritisk.txt > /tmp/kritisk.txt.sha256
@@ -59,14 +57,12 @@ Windows Server Backup (WSB) ställer strikta krav på lösenordspolicy och filr�
    ```
 3. På Linux-servern säkerställdes ägarskap, SetGID-behörighet (`2770`) samt tvingande användar- och grupprättigheter i `/etc/samba/smb.conf`:
 
-```
-bash
+```bash
 sudo chown -R backupuser:backupuser /srv/samba/backups
 sudo chmod -R 2770 /srv/samba/backups
 ```
 
-```
-ini
+```ini
 # /etc/samba/smb.conf
 [backups]
    path = /srv/samba/backups
@@ -90,8 +86,7 @@ För att verifiera backup- och återställningsflödet skapades tre testfiler i 
 
 Innan körning tilldelades `backupuser` nödvändiga rättigheter via PowerShell, och serverns viloläge/inaktivitetslås stängdes av så att körningen inte avbröts:
 
-```
-powershell
+```powershell
 # Tilldela administratörs- och backuprättigheter
 Add-ADGroupMember -Identity "Administrators" -Members "backupuser"
 Add-ADGroupMember -Identity "Backup Operators" -Members "backupuser"
@@ -174,8 +169,7 @@ Efter att testfilerna skapats raderades de manuellt för att simulera dataförlu
 
 ![Öppna i Terminal](../img/Terminalen_powershell.png)
 
-```
-powershell
+```powershell
 Get-FileHash *.txt | Format-Table -AutoSize
 ```
 

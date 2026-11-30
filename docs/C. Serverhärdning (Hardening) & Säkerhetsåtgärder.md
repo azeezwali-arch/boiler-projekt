@@ -12,8 +12,7 @@
 #### Brandvägg (UFW)
 UFW (*Uncomplicated Firewall*) aktiverades med `deny` som standard för inkommande trafik och `allow` för utgående trafik. Portar öppnades enbart för NGINX, OpenSSH, Samba och WSDD (som gör att Windows automatiskt hittar Samba-utdelningarna i Utforskaren utan att sökvägen behöver skrivas in manuellt).
 
-```
-bash
+```bash
 auto@ubuntu-lab:~$ sudo ufw status verbose
 Status: active
 Logging: on (low)
@@ -39,8 +38,7 @@ To                         Action      From
 #### Inaktivering av Ubuntu-telemetri
 Ubuntus telemetritjänst kan försöka skicka data i bakgrunden även om telemetri nekats vid installation. Tjänsten och tillhörande timer stoppades och maskerades på både användar- och systemnivå:
 
-```
-bash
+```bash
 # Stäng av och maskera på användarnivå
 systemctl --user stop ubuntu-insights-collect.service
 systemctl --user mask ubuntu-insights-collect.service 
@@ -70,7 +68,7 @@ sudo systemctl mask ubuntu-insights-collect.timer 2>/dev/null || true
 #### SSH-härdning
 `sshd` (SSH Daemon) konfigurerades i `/etc/ssh/sshd_config` för att blockera direkt root-inloggning (`PermitRootLogin no`) och begränsa antalet felaktiga inloggningsförsök per anslutning (`MaxAuthTries 3`) som skydd mot brute-force-attacker:
 
-```
+```text
 # /etc/ssh/sshd_config
 #LoginGraceTime 2m
 PermitRootLogin no
@@ -82,8 +80,7 @@ MaxAuthTries 3
 
 Rättigheter för SSH-katalogen, nycklar och lösenordsfilen `/etc/shadow` säkrades:
 
-```
-bash
+```bash
 # Sätt strikta rättigheter på SSH-katalogen och auktoriserade nycklar
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
@@ -106,7 +103,7 @@ Efter en initial skanning med **Lynis** (69 poäng enligt CIS-standarden) instal
 
 Efter uppdatering av CIS-data och ny skanning visade Lynis följande sammanställning:
 
-```
+```bash
 Lynis security scan details:
 
   Scan mode:
@@ -135,8 +132,7 @@ Lynis security scan details:
 #### Automatiska säkerhetsuppdateringar
 Aktiverades via `unattended-upgrades` för att hålla systemet uppdaterat mot kända sårbarheter:
 
-```
-bash
+```bash
 # Installera paketen
 sudo apt update
 sudo apt install -y unattended-upgrades update-notifier-common
