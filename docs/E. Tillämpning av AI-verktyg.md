@@ -106,6 +106,19 @@
   - *Orsak / Avvikelse:* AI:n missade att Windows Server Backup körs under det lokala systemkontot (`NT AUTHORITY\SYSTEM`), vilket inte ser enhetsbokstäver (`B:`) som mappats i en vanlig användarsession, samt att WSB kräver en ren UNC-sökväg på rotnivå utan undermapp.
 - **Slutgiltig åtgärd:** Ändrade målsökvägen i Windows Server Backup från enhetsbokstav och undermapp (`B:\backups`) till en ren UNC-sökväg (`\\192.168.50.50\backups`) med autentisering via `backupuser`. Därefter kördes backup-jobbet och återställning verifierades utan fel.
 
+### 6. Lärdom kring kodblock och syntaxmarkering i Markdown (` ```bash ` / ` ```text `)
+- **Problem / Behov:** Vid granskning av `AI.md` noterades att AI-verktyget lade till språkförtydliganden direkt efter de tre inledande backticksen (` ```bash ` och ` ```text `), i stället för att skriva språket på en ny rad inuti kodblocket.
+- **Formulerad Prompt:**
+  ```text
+  aha! visste inte att man behövde skriva något efter ```! XD
+  ```
+- **AI-verktygets förslag:** AI:n förklarade att språktaggen direkt efter ` ``` ` inte är ett krav för att kodblocket ska fungera, men fungerar som en instruktion till GitHub (*syntax highlighting*) som färgkodar kommandon, flaggor och text automatiskt baserat på språk (`bash`, `powershell`, `yaml`, `text`).
+- **Kritisk granskning & Verifiering:**
+  - *Bedömning:* Pedagogiskt och tekniskt korrekt. Kontroll i GitHubs förhandsgranskning bekräftade att språktaggarna gör terminalutskrifter och kommandon betydligt tydligare att läsa än oformaterade kodblock.
+  - *Fungerade förslaget?* Ja, direkt vid uppdatering av Markdown-filen.
+  - *Hallucinationer eller osäkra kommandon:* Nej.
+- **Slutgiltig åtgärd:** Standardiserade samtliga kodblock i `AI.md` med rätt språktagg (` ```bash ` för Linux-kommandon och ` ```text ` för rena prompts/felmeddelanden) för att höja läsbarheten i gruppens Git-dokumentation.
+
 ---
 
 ## Sammanfattning av AI-användning
