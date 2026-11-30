@@ -108,7 +108,7 @@ MaxSessions 2
   * Alternate DNS: `1.1.1.1`
 
 ### Lösenords- och utelåsningspolicy (CIS kapitel 1)
-![Lösenordspolicy enligt CIS](/Users/azeezwali/boiler-staging/img/C01_windows-losenordspolicy-CIS.png)
+![Lösenordspolicy enligt CIS](../img/C01_windows-losenordspolicy-CIS.png)
 * GPO: `Password Policy`, länkad till `chaslab.local` med **Link Order 1** så att den vinner över Default Domain Policy.
 
 | Inställning | Värde |
