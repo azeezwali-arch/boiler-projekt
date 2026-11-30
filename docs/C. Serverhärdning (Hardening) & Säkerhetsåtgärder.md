@@ -1,7 +1,5 @@
 # C. Serverhärdning & Säkerhetsåtgärder
 
-* Vi hann inte med någon egentlig härdning, så det här är bara små delar som följde med arbetet.
-
 ## Linux
 
 * Användarna har `nologin` och ingen lösenordsinloggning på servern.
@@ -62,11 +60,11 @@ MaxSessions 2
 | PASS_MIN_DAYS | 7 |
 | PASS_WARN_AGE | 14 |
 
-* `login.defs` gäller bara nya konton, så policyn applicerades även på befintligt konto med `chage --maxdays 90 --mindays 7 --warndays 14 azeez`. Verifierat med `chage -l azeez`.
+* `login.defs` gäller bara nya konton, så policyn applicerades även på befintligt konto med `chage --maxdays 90 --mindays 7 --warndays 14 admin`. Verifierat med `chage -l admin`.
 
 ### Sudo-behörigheter
 
-* `getent group sudo` → `sudo:x:27:azeez`. Bara administratören har sudo, inga testanvändare eller tjänstekonton.
+* `getent group sudo` → `sudo:x:27:admin`. Bara administratören har sudo, inga testanvändare eller tjänstekonton.
 
 ### Onödiga tjänster och portar
 
@@ -111,7 +109,7 @@ MaxSessions 2
 
 ### Lösenords- och utelåsningspolicy (CIS kapitel 1)
 
-* GPO: `password Policy`, länkad till `chaslab.local` med **Link Order 1** så att den vinner över Default Domain Policy.
+* GPO: `Password Policy`, länkad till `chaslab.local` med **Link Order 1** så att den vinner över Default Domain Policy.
 
 | Inställning | Värde |
 |---|---|
