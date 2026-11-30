@@ -57,7 +57,7 @@ Säkerhet. Granska egna GPO-inställningar mot CIS Benchmark kapitel 1.
 **2. Verktyg & Modell**
 Claude (Anthropic), Claude Opus 5.5.
 
-**3. Prompt / Metod** 
+**3. Prompt / Metod** *(återskapad prompt)*
 > *"Jag har skapat en lösenords-GPO med minst 12 tecken, komplexitetskrav, högst 90 och minst 30 dagars lösenordsålder, samt en GPO som blockerar all åtkomst till USB-lagring. Jämför inställningarna med CIS Benchmark för Windows Server 2025, kapitel 1 Account Policies, och föreslå förbättringar med motivering."*
 
 Metod: beskriva vad jag redan gjort och låta AI jämföra med en standard.
@@ -87,7 +87,7 @@ Infrastruktur och säkerhet. Härda Ubuntu-servern (brandvägg, uppdateringar, S
 **2. Verktyg & Modell**
 Claude (Anthropic), Claude Opus 5.5.
 
-**3. Prompt / Metod** 
+**3. Prompt / Metod** *(återskapad prompt)*
 > *"Vi ska härda Ubuntu-servern som kör Samba och Nginx. Ge en plan för brandvägg, automatiska säkerhetsuppdateringar och SSH-härdning med nyckelinloggning, PermitRootLogin no och PasswordAuthentication no. Flagga risker så att vi inte låser ute oss själva."*
 
 Metod: lista målen och be AI flagga risker i förväg.
@@ -112,7 +112,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
    Säkerhet och filöverföring. Isolera en SFTP-användare i en låst katalog (`chroot`) utan shell-åtkomst, och kontrollera om AI fångar upp OpenSSH:s behörighetskrav.
 2. **Verktyg & Modell**
    Google Gemini (Hydrogen).
-3. **Prompt / Metod**
+3. **Prompt / Metod** *(återskapad prompt)*
     (återskapad prompt)
    > "Skriv ett Bash-skript för Ubuntu som skapar användaren sftpuser, sätter hemkatalogen till /var/sftp/sftpuser och konfigurerar SSH så att användaren blir instängd (chroot) och inte får någon shell-åtkomst."
 
@@ -134,8 +134,8 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
    Backup och återställning (Disaster Recovery). Koppla Windows Server Backup (WSB) till en Samba-utdelning på Ubuntu-servern.
 2. **Verktyg & Modell**
    Google Gemini (Hydrogen/Argon).
-3. **Prompt / Metod**
-     (återskapad prompt)
+3. **Prompt / Metod** 
+     *(återskapad prompt)*
    > "Jag försöker konfigurera Windows Server Backup mot min Samba-share på Ubuntu, men får felmeddelandet 'The specified backup storage location is invalid' när jag anger enheten B:\backups. Vad beror felet på och hur löser jag det?"
 
    Metod: skicka exakt felmeddelande och den sökväg som användes i verktyget.
@@ -155,7 +155,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
 
 2. **Verktyg & Modell** Google Gemini (Hydrogen).
 
-3. **Prompt / Metod** (återskapad prompt)
+3. **Prompt / Metod** *(återskapad prompt)*
     "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
 
     Metod: redovisa redan utförda konfigurationssteg, aktuell sökväg, ägarskap samt exakt HTTP-felkod för att utesluta grundläggande syntaxfel.
