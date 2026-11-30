@@ -170,8 +170,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
    * Avvikelse: AI föreslog först att ändra ägare till `www-data:www-data` och antog att felet låg i Nginx-konfigurationen (`sites-enabled`), men missade att `www-data` inte behöver äga statiska webbfiler för att läsa dem och att det faktiska hindret var saknad `+x`-rättighet på överliggande `/srv/boiler-server`.
    * Verifierat: med `root:root` som ägare, `751` på `/srv/boiler-server` och `755`/`644` i `/srv/boiler-server/html`, webbservern svarade med `200 OK` och kan kommas åt i webbläsaren med på `ip 192.168.50.50`.
 
-   ### Prompt 7: Samba-utdelning & Felsökning av autentisering (Access Denied vid anslutning)
-
+## Prompt 7: Samba-utdelning & Felsökning av autentisering (Access Denied vid anslutning)
 **Datum:** 2026-11-30
 
 1. **Användningsfall / Syfte** Fildelning & Backup-lagring (Samba). Konfigurera en skrivbar nätverksutdelning (`[backups]`) på Ubuntu Server för Windows-klienter och åtgärda autentiseringsfel (`Access is denied`) vid anslutning.
