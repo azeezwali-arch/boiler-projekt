@@ -11,6 +11,8 @@
 
 ### Brandvägg (ufw)
 
+![ufw-brandvägg](../img/C03_ufw-brandvagg.png)
+
 * Standard: all inkommande trafik blockeras, utgående tillåts.
 * Endast de tjänster som behövs är öppna, och bara från det interna nätet:
 
@@ -23,6 +25,8 @@
 * Verifierat med `sudo ufw status verbose` och `Test-NetConnection 192.168.50.50 -Port 445` från Windows 11.
 
 ### SSH-härdning
+
+![SSH-härdning verifierad](../img/C06_ssh-hardning-verifierad.png)
 
 * OpenSSH-server installerad. Inloggning sker med SSH-nyckel (ed25519) från Windows 11.
 * Den publika nyckeln ligger i `~/.ssh/authorized_keys` (rättigheter 600, mappen 700).
@@ -68,6 +72,8 @@ MaxSessions 2
 
 ### Onödiga tjänster och portar
 
+![Portar efter härdning](../img/C11_portar-efter.png)
+
 * Inventering med `sudo ss -tulpn`. Tjänster som lyssnade på nätet utan att behövas stängdes av med `systemctl disable --now`:
 
 | Tjänst | Port | Varför avstängd |
@@ -85,6 +91,10 @@ MaxSessions 2
 * `fail2ban` installerat och aktivt. Spärrar IP-adresser efter upprepade misslyckade inloggningar.
 
 ### Säkerhetsgranskning med Lynis
+
+![Lynis före: 63](../img/C12_lynis-63-fore.png)
+
+![Lynis efter: 72](../img/C15_lynis-72-efter.png)
 
 | | Hardening index |
 |---|---|
@@ -108,7 +118,9 @@ MaxSessions 2
   * Alternate DNS: `1.1.1.1`
 
 ### Lösenords- och utelåsningspolicy (CIS kapitel 1)
+
 ![Lösenordspolicy enligt CIS](../img/C01_windows-losenordspolicy-CIS.png)
+
 * GPO: `Password Policy`, länkad till `chaslab.local` med **Link Order 1** så att den vinner över Default Domain Policy.
 
 | Inställning | Värde |
