@@ -9,7 +9,16 @@
 | Oracle VirtualBox | `winklient` | Klientmaskin | Windows 11 Pro 26H2 | `192.168.50.10/24` | 2 kärnor, 8 GB RAM, Defaultpartitionering (80GB VDI) | Aktiv |
 
 `Ubuntu-Server` har utöver huvuddisken `Ubuntu-Server.vdi` även `ubuntu-backup.vdi`(10GB) & `winbackup.vdi`(25GB) anslutna till VM:ens lagringsstyrenhet som agerar backupdiskar.
-
+```
+              [ VirtualBox-nät 192.168.50.0/24 ]
+                    Gateway 192.168.50.1
+                             |
+     +-----------------------+-----------------------+
+     |                       |                       |
+ SRV-DC01              Ubuntu-server          Windows 11-klient
+ 192.168.50.100        192.168.50.50          192.168.50.51
+ AD DS, DNS, GC        Nginx, Samba           Klient
+```
 ## 3. Nätverk
 
 * **VLAN / Subnät:** `192.168.50.0/24` NAT-Nätverk
