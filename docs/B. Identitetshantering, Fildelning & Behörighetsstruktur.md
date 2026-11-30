@@ -70,8 +70,8 @@ sudo apt install -y nginx
 sudo systemctl enable --now nginx
 ```
 ### Konfiguration & Webbrotsmapp
-* **Huvudkonfiguration:** `etc/nginx/nginx.conf`
-* **Server Blocks:** `etc/nginx/sites-available` (Aktiveras via länk i `etc/nginx/sites-enabled`)
+* **Huvudkonfiguration:** `/etc/nginx/nginx.conf`
+* **Server Blocks:** `/etc/nginx/sites-available` (Aktiveras via länk i `/etc/nginx/sites-enabled`)
 * **Webbrotsmapp:** `/srv/boiler-server/html/`
 ```
 server {

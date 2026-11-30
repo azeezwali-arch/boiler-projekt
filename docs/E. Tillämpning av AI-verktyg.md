@@ -1,13 +1,24 @@
-# Minst 5 prompts / projekt, i main
+# Tillämpning och felsökning med AI-verktyg
 
-1. Användningsfall / Syfte: (t.ex. Infrastruktur, Automatisk kodgranskning, kravspecifikationer, generera testdata)
+## Prompt 6: Nginx Server Block & Felsökning av behörigheter (403 Forbidden)
 
-2. Verktyg & Modell: (t.ex. ChatGPT Plus (GPT-4o), GitHub Copilot, Claude 3.5 Sonnet, Midjourney)
+**Datum:** 2026-11-15
 
-3. Prompt / Metod: (Vilka promtstrukturer eller system-prompter fungerade bäst?)
+1. **Användningsfall / Syfte** Infrastruktur & webbserver (Nginx). Skapa ett nytt server block för att peka om webbroten till `/srv/boiler-server/html` och åtgärda åtkomstfel (`403 Forbidden`) vid sidvisning.
 
-4. Data som matats in: (Publik data, anonymiserad kod, syntetisk data – ange om känslig data har använts)
+2. **Verktyg & Modell** Google Gemini (Hydrogen).
 
-5. Resultat & Värde: (Hur mycket tid sparades? Blev kvaliteten högre?)
+3. **Prompt / Metod** (återskapad prompt)
+    "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
 
-6. Begränsningar & Lärdomar: (Var felade AI:n? Vad krävde manuell korrigering?)
+    Metod: redovisa redan utförda konfigurationssteg, aktuell sökväg, ägarskap samt exakt HTTP-felkod för att utesluta grundläggande syntaxfel.
+
+4. **Data som matats in** HTTP-felkod (`403 Forbidden`), interna filsökvägar (`/etc/nginx/sites-available/boiler-server`, `/srv/boiler-server/html`), filrättigheter (`755`,`751`,`644`, ägare `root:root`) samt terminalutdata från `nginx -t`. Ingen känslig data eller publika uppgifter.
+
+5. **Resultat & Värde**
+   * Efter granskning av hela katalogkedjan kunde felet isoleras till hur Linux hanterar genomgångsrättigheter (`+x`) på överliggande mappar, snarare än i själva Nginx-konfigurationen eller ägarskapet.
+   * Beslut: behålla `root` som ägare för samtliga webbmappar (för säkrare skrivskydd) och ge övriga användare (`www-data`) genomgångsrätt på föräldramappen (`sudo chmod 751 /srv/boiler-server`) samt läsrätt på webbroten (`755` på mappar, `644` på filer).
+
+6. **Begränsningar & Lärdomar**
+   * Avvikelse: AI föreslog först att ändra ägare till `www-data:www-data` och antog att felet låg i Nginx-konfigurationen (`sites-enabled`), men missade att `www-data` inte behöver äga statiska webbfiler för att läsa dem och att det faktiska hindret var saknad `+x`-rättighet på överliggande `/srv/boiler-server`.
+   * Verifierat: med `root:root` som ägare, `751` på `/srv/boiler-server` och `755`/`644` i `/srv/boiler-server/html`, webbservern svarade med `200 OK` och kan kommas åt i webbläsaren med på `ip 192.168.50.50`.
