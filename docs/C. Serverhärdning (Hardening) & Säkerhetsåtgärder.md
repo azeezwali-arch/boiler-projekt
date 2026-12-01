@@ -5,13 +5,13 @@
 ## Avaktiverade föråldrade SMB & autentiseringsprotokoll
 **SMBv1, LM & NTLMv1.**
 
-```
+```bash
 # Avaktivera & avinstallera SMBv1 via Powershell
 Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
 
 # Blockera och tillåt endast NTLMv2 i Group Policy "Sec-Block-NTLMv1-LM" applicerad på chaslab.local
-Network security: LAN Manager authentication level och välj Send NTLMv2 response only. Refuse LM & NTLM.
+Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Network security: LAN Manager authentication level och sätt Send NTLMv2 response only. Refuse LM & NTLM.
 ```
 
 ## Password Policy
