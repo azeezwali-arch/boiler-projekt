@@ -72,7 +72,8 @@ sudo systemctl enable --now nginx
 ### Konfiguration & Webbrotsmapp
 * **Huvudkonfiguration:** `/etc/nginx/nginx.conf`
 * **Server Blocks:** `/etc/nginx/sites-available` (Aktiveras via länk i `/etc/nginx/sites-enabled`)
-* **Webbrotsmapp:** `/srv/boiler-server/html/`
+* **Webbrotsmapp:** `/srv/boiler-server/html/`  
+* **Nginx default är borttagen ur `/etc/nginx/sites-enabled`**
 ```
 server {
     listen 80;
