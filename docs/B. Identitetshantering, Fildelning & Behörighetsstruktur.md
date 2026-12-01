@@ -79,8 +79,8 @@ server {
     listen [::]:80;
 
     root /srv/boiler-server/html;
-    index index.html index.htm index.nginx-debian.html;
-    
+    index index.html index.htm;
+
     server_name _;
 
     location / {
