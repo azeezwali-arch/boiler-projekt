@@ -1,6 +1,6 @@
 # Windows
 
-****Härdning konfigurerad för regelefterlevnad enligt CIS Benchmark kapitel 1, 2.3.11 & 18.4**
+**Härdning konfigurerad för regelefterlevnad enligt CIS Benchmark kapitel 1, 2.3.11 & 18.4**
 
 ## Avaktiverade föråldrade SMB & autentiseringsprotokoll
 **SMBv1, LM & NTLMv1.**
@@ -28,7 +28,7 @@ Computer Configuration > Policies > Windows Settings > Security Settings > Local
 | Reset account lockout counter after | 15 minuter |  
 
 ## FGPP
-**Applicerad på Domain Admins & G_IT**
+**Applicerad på Domain Admins & G_IT**  
 ![FGPP](/images/FGPP%20winserver.png)  
 
 # Linux
