@@ -1,10 +1,21 @@
 # Windows
 
-# Avaktiverade föråldrade serverprotokoll
-**SMBv1 & NTLMv.**
+****Härdning konfigurerad för regelefterlevnad enligt CIS Benchmark kapitel 1, 2.3.11 & 18.4**
 
-### Password Policy
-**GPO:n *Password Policy*, länkad till chaslab.local med Link Order 1 så att den vinner över Default Domain Policy där följande är konfigurerat:**
+## Avaktiverade föråldrade SMB & autentiseringsprotokoll
+**SMBv1, LM & NTLMv1.**
+
+```
+# Avaktivera & avinstallera SMBv1 via Powershell
+Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
+Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
+
+# Blockera och tillåt endast NTLMv2 i Group Policy "Sec-Block-NTLMv1-LM" applicerad på chaslab.local
+Network security: LAN Manager authentication level och välj Send NTLMv2 response only. Refuse LM & NTLM.
+```
+
+## Password Policy
+**GPO:n *Password Policy*, länkad till chaslab.local med Link Order 1 så att den har prioritet över Default Domain Policy där följande är konfigurerat:**
 | Inställning | Värde |
 |---|---|
 | Minimum password length | 14 |
@@ -12,15 +23,17 @@
 | Minimum password age | 30 dagar |
 | Account lockout threshold | 5 försök |
 | Complexity requirements | Enabled |
-| Account lockout duration | 10 minuter |
+| Account lockout duration | 15 minuter |
 | Allow Administrator account lockout | Enabled |
-| Reset account lockout counter after | 10 minuter |  
+| Reset account lockout counter after | 15 minuter |  
 
 ## FGPP
 **Applicerad på Domain Admins & G_IT**
 ![FGPP](/images/FGPP%20winserver.png)  
 
 # Linux
+
+**Härdning konfigurerad för regelefterlevnad enligt CIS Benchmark kapitel 4 & 5**
 
 ## Brandväggsregler
 **Standardpolicy, blockera inkommande, tillåt utgående trafik**
