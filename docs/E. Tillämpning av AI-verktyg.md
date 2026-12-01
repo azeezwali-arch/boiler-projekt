@@ -8,7 +8,8 @@
 2. **Verktyg & Modell** Google Gemini (Hydrogen).
 
 3. **Prompt / Metod** (återskapad prompt)
-    "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
+    
+    > "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
 
     Metod: redovisa redan utförda konfigurationssteg, aktuell sökväg, ägarskap samt exakt HTTP-felkod för att utesluta grundläggande syntaxfel.
 
