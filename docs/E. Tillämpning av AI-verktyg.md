@@ -156,7 +156,8 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
 2. **Verktyg & Modell** Google Gemini (Hydrogen).
 
 3. **Prompt / Metod** *(återskapad prompt)*
-    "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
+    
+    > "Jag kör Nginx på Ubuntu Server och har konfigurerat ett nytt server block i `/etc/nginx/sites-available/boiler-server` med `root /srv/boiler-server/html;`, aktiverat länken i `sites-enabled`, `root` är ägare med `755` rättigheter på `html`-mappen och laddat om Nginx utan syntaxfel (`nginx -t`). Trots detta får jag `403 Forbidden` i webbläsaren. Vad beror felet på och hur löser jag det?"
 
     Metod: redovisa redan utförda konfigurationssteg, aktuell sökväg, ägarskap samt exakt HTTP-felkod för att utesluta grundläggande syntaxfel.
 
@@ -170,7 +171,7 @@ Skärmbilder av terminalen med intern IP och användarnamn i labbmiljön. Ingen 
    * Avvikelse: AI föreslog först att ändra ägare till `www-data:www-data` och antog att felet låg i Nginx-konfigurationen (`sites-enabled`), men missade att `www-data` inte behöver äga statiska webbfiler för att läsa dem och att det faktiska hindret var saknad `+x`-rättighet på överliggande `/srv/boiler-server`.
    * Verifierat: med `root:root` som ägare, `751` på `/srv/boiler-server` och `755`/`644` i `/srv/boiler-server/html`, webbservern svarade med `200 OK` och kan kommas åt i webbläsaren med på `ip 192.168.50.50`.
 
-## Prompt 7: Samba-utdelning & Felsökning av autentisering (Access Denied vid anslutning)
+### Prompt 7: Samba-utdelning & Felsökning av autentisering (Access Denied vid anslutning)
 **Datum:** 2026-11-30
 
 1. **Användningsfall / Syfte** Fildelning & Backup-lagring (Samba). Konfigurera en skrivbar nätverksutdelning (`[backups]`) på Ubuntu Server för Windows-klienter och åtgärda autentiseringsfel (`Access is denied`) vid anslutning.
